@@ -19,6 +19,12 @@ func (p *TypeGenerator) GenStructNDRSizeInfo(ctx *emit.Env) {
 	p.P()
 	p.Method("o *"+p.GoTypeName, "NDRSizeInfo() []uint64", func() {
 
+		// the size information of a struct that ends with a conformant struct is asked of that
+		// member, which is nil in a value that is about to be read: a nil one is a zero one.
+		p.If("o == nil", func() {
+			p.P("o", "=", "&"+p.GoTypeName+"{}")
+		})
+
 		last := p.Struct().LastField()
 		if scopes := desc.Of(last); !scopes.Is(midl.TypeArray) {
 			p.P("return", p.O(p.GoFieldName(ctx, last))+".NDRSizeInfo()")

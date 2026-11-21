@@ -146,3 +146,29 @@ func TestSymbolsAgreeWithGeneratedCode(t *testing.T) {
 		}
 	}
 }
+
+// The size information of a conformant struct is asked of its last member, which is nil in a value
+// about to be read: NDRSizeInfo must accept a nil receiver (the unmarshal of a struct that ends with
+// a conformant struct panicked in it).
+func TestConformantSizeInfoIsNilSafe(t *testing.T) {
+	dir, err := filepath.Abs("testdata/override")
+	if err != nil {
+		t.Fatal(err)
+	}
+	p, err := golang.New(golang.Options{Session: midl.NewSession(midl.WithInclude(dir)), ImportsPath: "x/", Format: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	files, err := p.Gen(context.Background(), filepath.Join(dir, "ov.idl"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var src strings.Builder
+	for _, f := range files {
+		src.Write(f.Content)
+	}
+	want := "func (o *Buf) NDRSizeInfo() []uint64 {\n\tif o == nil {\n\t\to = &Buf{}\n\t}\n"
+	if !strings.Contains(src.String(), want) {
+		t.Errorf("NDRSizeInfo of a conformant struct must start with a nil guard:\n%s", src.String())
+	}
+}
