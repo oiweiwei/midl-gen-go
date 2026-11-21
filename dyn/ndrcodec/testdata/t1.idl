@@ -1,0 +1,13 @@
+[uuid(aaaaaaaa-0000-0000-0000-000000000001), version(1.0)]
+interface t1
+{
+    typedef struct { char c; short s; long l; hyper h; float f; double d; } PRIMS;
+    typedef struct { long a[3]; short b[2]; } FIXED;
+    typedef struct { long x; PRIMS p; } NESTED;
+    typedef struct _LEAF { long v; } LEAF;
+    typedef struct { long id; LEAF *leaf; long *num; } WITHPTR;
+    typedef struct { char c; hyper h; } PADDED;
+    typedef struct { LEAF a[2]; short tail; } STRUCTARR;
+
+    void Ping([in] handle_t h, [in] long x);
+}
