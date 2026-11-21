@@ -2,6 +2,7 @@ package ndrcodec
 
 import (
 	"fmt"
+	ndrreflect "github.com/oiweiwei/go-msrpc/ndr/reflect"
 	"sync"
 
 	"github.com/oiweiwei/midl-gen-go/desc"
@@ -34,11 +35,12 @@ type Builder struct {
 
 	mu      sync.Mutex
 	structs map[*desc.Type]*structCodec
+	descs   map[*desc.Type]*ndrreflect.TypeDesc
 }
 
 // NewBuilder returns a builder for the types of the registry.
 func NewBuilder(reg *desc.Registry) *Builder {
-	return &Builder{reg: reg, structs: map[*desc.Type]*structCodec{}}
+	return &Builder{reg: reg, structs: map[*desc.Type]*structCodec{}, descs: map[*desc.Type]*ndrreflect.TypeDesc{}}
 }
 
 // Field returns the codec of the values of the field, e.g. of a struct field or a
