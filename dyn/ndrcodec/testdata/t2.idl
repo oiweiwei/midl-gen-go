@@ -1,0 +1,13 @@
+[uuid(aaaaaaaa-0000-0000-0000-000000000003), version(1.0)]
+interface t2
+{
+    typedef struct { long id; [string] wchar_t *name; } WSTR;
+    typedef struct { [string] char *name; } CSTR;
+    typedef struct { long n; [size_is(n)] long *data; } CONFPTR;
+    typedef struct { long n; [size_is(n)] long data[]; } CONFARR;
+    typedef struct { long x; CONFARR c; } OUTER;
+    typedef struct { long n; long m; [size_is(n), length_is(m)] long *data; } VARYPTR;
+    typedef struct { long id; [string] char name[8]; } FIXSTR;
+
+    void Ping([in] handle_t h, [in] long x);
+}

@@ -11,6 +11,7 @@ import (
 	"github.com/oiweiwei/midl-gen-go/desc"
 	"github.com/oiweiwei/midl-gen-go/dyn/ndrcodec"
 	t1 "github.com/oiweiwei/midl-gen-go/dyn/ndrcodec/internal/gen/t1/t1/v1"
+	t2 "github.com/oiweiwei/midl-gen-go/dyn/ndrcodec/internal/gen/t2/t2/v1"
 	"github.com/oiweiwei/midl-gen-go/midl"
 )
 
@@ -27,62 +28,108 @@ type staticType interface {
 
 type diffCase struct {
 	name    string
+	idl     string // the IDL file; t1.idl if empty
 	idlType string
 	static  staticType        // the value as generated code has it
 	fresh   func() staticType // an empty static value to decode into
 	dynamic any               // the value as the dynamic codec has it
+	// decoded is what reading the bytes gives, if it is not the value written (a short
+	// array is padded with zeros, say); nil: the value.
+	decoded any
 }
 
 func cases() []diffCase {
 	return []diffCase{
 		{
-			"primitives", "PRIMS",
+			"primitives", "", "PRIMS",
 			&t1.Prims{C: 0x11, S: -2, L: 0x01020304, H: -5, F: 1.5, D: 2.25},
 			func() staticType { return &t1.Prims{} },
 			ndrcodec.Struct{"c": uint8(0x11), "s": int16(-2), "l": int32(0x01020304), "h": int64(-5), "f": float32(1.5), "d": 2.25},
+			nil,
 		},
 		{
-			"fixed arrays", "FIXED",
+			"fixed arrays", "", "FIXED",
 			&t1.Fixed{A: []int32{1, 2, 3}, B: []int16{-1, 7}},
 			func() staticType { return &t1.Fixed{} },
 			ndrcodec.Struct{"a": []any{int32(1), int32(2), int32(3)}, "b": []any{int16(-1), int16(7)}},
+			nil,
 		},
 		{
-			"nested struct", "NESTED",
+			"nested struct", "", "NESTED",
 			&t1.Nested{X: 9, P: &t1.Prims{C: 1, S: 2, L: 3, H: 4, F: 5, D: 6}},
 			func() staticType { return &t1.Nested{} },
 			ndrcodec.Struct{"x": int32(9), "p": ndrcodec.Struct{"c": uint8(1), "s": int16(2), "l": int32(3), "h": int64(4), "f": float32(5), "d": 6.0}},
+			nil,
 		},
 		{
-			"alignment padding", "PADDED",
+			"alignment padding", "", "PADDED",
 			&t1.Padded{C: 7, H: 0x1122334455667788},
 			func() staticType { return &t1.Padded{} },
 			ndrcodec.Struct{"c": uint8(7), "h": int64(0x1122334455667788)},
+			nil,
 		},
 		{
-			"unique pointers, present", "WITHPTR",
+			"unique pointers, present", "", "WITHPTR",
 			&t1.Withptr{Id: 1, Leaf: &t1.Leaf{V: 9}, Num: 5},
 			func() staticType { return &t1.Withptr{} },
 			ndrcodec.Struct{"id": int32(1), "leaf": ptr(ndrcodec.Struct{"v": int32(9)}), "num": ptr(int32(5))},
+			nil,
 		},
 		{
-			"unique pointers, null", "WITHPTR",
+			"unique pointers, null", "", "WITHPTR",
 			&t1.Withptr{Id: 2, NullMask: t1.WithptrNullMaskNum},
 			func() staticType { return &t1.Withptr{} },
 			ndrcodec.Struct{"id": int32(2), "leaf": nil, "num": nil},
+			nil,
 		},
 		{
-			"array of structs", "STRUCTARR",
+			"array of structs", "", "STRUCTARR",
 			&t1.Structarr{A: []*t1.Leaf{{V: 1}, {V: 2}}, Tail: 3},
 			func() staticType { return &t1.Structarr{} },
 			ndrcodec.Struct{"a": []any{ndrcodec.Struct{"v": int32(1)}, ndrcodec.Struct{"v": int32(2)}}, "tail": int16(3)},
+			nil,
 		},
+
+		// strings: a pointer to a string, written by the runtime.
+		{"wide string", "t2.idl", "WSTR", &t2.Wstr{Id: 1, Name: "h\u00e9llo"}, func() staticType { return &t2.Wstr{} },
+			ndrcodec.Struct{"id": int32(1), "name": ptr("h\u00e9llo")}, nil},
+		{"null string", "t2.idl", "WSTR", &t2.Wstr{Id: 2}, func() staticType { return &t2.Wstr{} },
+			ndrcodec.Struct{"id": int32(2), "name": nil}, nil},
+		{"narrow string", "t2.idl", "CSTR", &t2.Cstr{Name: "abc"}, func() staticType { return &t2.Cstr{} },
+			ndrcodec.Struct{"name": ptr("abc")}, nil},
+
+		// a conformant array behind a pointer: the size word is size_is, the pointer is there if
+		// the array is not nil or not empty.
+		{"conformant array via pointer", "t2.idl", "CONFPTR", &t2.Confptr{N: 3, Data: []int32{7, 8, 9}}, func() staticType { return &t2.Confptr{} },
+			ndrcodec.Struct{"n": int32(3), "data": ptr([]any{int32(7), int32(8), int32(9)})}, nil},
+		{"empty array, null pointer", "t2.idl", "CONFPTR", &t2.Confptr{}, func() staticType { return &t2.Confptr{} },
+			ndrcodec.Struct{"n": int32(0), "data": nil}, nil},
+		{"a short array is padded with zeros", "t2.idl", "CONFPTR", &t2.Confptr{N: 4, Data: []int32{1, 2}}, func() staticType { return &t2.Confptr{} },
+			ndrcodec.Struct{"n": int32(4), "data": ptr([]any{int32(1), int32(2)})},
+			ndrcodec.Struct{"n": int32(4), "data": ptr([]any{int32(1), int32(2), int32(0), int32(0)})}},
+		{"nil array of a non-zero size", "t2.idl", "CONFPTR", &t2.Confptr{N: 2}, func() staticType { return &t2.Confptr{} },
+			ndrcodec.Struct{"n": int32(2), "data": nil},
+			ndrcodec.Struct{"n": int32(2), "data": ptr([]any{int32(0), int32(0)})}},
+		{"a long array is cut at the size", "t2.idl", "CONFPTR", &t2.Confptr{N: 1, Data: []int32{5, 6, 7}}, func() staticType { return &t2.Confptr{} },
+			ndrcodec.Struct{"n": int32(1), "data": ptr([]any{int32(5), int32(6), int32(7)})},
+			ndrcodec.Struct{"n": int32(1), "data": ptr([]any{int32(5)})}},
+
+		// a conformant struct: the size word comes first, before the alignment gap, and once for
+		// the outermost struct.
+		{"conformant struct", "t2.idl", "CONFARR", &t2.Confarr{N: 2, Data: []int32{5, 6}}, func() staticType { return &t2.Confarr{} },
+			ndrcodec.Struct{"n": int32(2), "data": []any{int32(5), int32(6)}}, nil},
+		{"conformant struct in a struct", "t2.idl", "OUTER", &t2.Outer{X: 1, C: &t2.Confarr{N: 2, Data: []int32{5, 6}}}, func() staticType { return &t2.Outer{} },
+			ndrcodec.Struct{"x": int32(1), "c": ndrcodec.Struct{"n": int32(2), "data": []any{int32(5), int32(6)}}}, nil},
 	}
 }
 
-func registry(t *testing.T) *desc.Registry {
+func registry(t *testing.T, idl ...string) *desc.Registry {
 	t.Helper()
-	r, _, err := desc.LoadIDL("t1.idl", midl.WithoutBuiltins(), midl.WithInclude("testdata"))
+	name := "t1.idl"
+	if len(idl) > 0 && idl[0] != "" {
+		name = idl[0]
+	}
+	r, _, err := desc.LoadIDL(name, midl.WithoutBuiltins(), midl.WithInclude("testdata"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -90,11 +137,10 @@ func registry(t *testing.T) *desc.Registry {
 }
 
 func TestDifferential(t *testing.T) {
-	reg := registry(t)
-	b := ndrcodec.NewBuilder(reg)
-
 	for _, tc := range cases() {
 		t.Run(tc.name, func(t *testing.T) {
+			reg := registry(t, tc.idl)
+			b := ndrcodec.NewBuilder(reg)
 			typ, ok := reg.FindType(tc.idlType)
 			if !ok {
 				t.Fatalf("no type %s", tc.idlType)
@@ -121,8 +167,12 @@ func TestDifferential(t *testing.T) {
 			if err := ndr.Unmarshal(want, ndrcodec.Unmarshaler(codec, &decoded)); err != nil {
 				t.Fatal(err)
 			}
-			if !reflect.DeepEqual(decoded, tc.dynamic) {
-				t.Errorf("the dynamic codec reads another value\n got  %#v\n want %#v", decoded, tc.dynamic)
+			wantDecoded := tc.dynamic
+			if tc.decoded != nil {
+				wantDecoded = tc.decoded
+			}
+			if !reflect.DeepEqual(decoded, wantDecoded) {
+				t.Errorf("the dynamic codec reads another value\n got  %#v\n want %#v", decoded, wantDecoded)
 			}
 			if again, err := ndr.Marshal(ndrcodec.Marshaler(codec, decoded)); err != nil || !bytes.Equal(again, want) {
 				t.Errorf("round trip: %x %v", again, err)
@@ -149,10 +199,10 @@ func TestUnsupportedIsReported(t *testing.T) {
 	b := ndrcodec.NewBuilder(r)
 
 	for typeName, what := range map[string]string{
-		"CONF": "conformant",
-		"UN":   "union",
-		"REF":  "[ref] pointer",
-		"STR":  "conformant, varying or string array",
+		"VARY":   "varying or string array",
+		"UN":     "union",
+		"REF":    "[ref] pointer",
+		"FIXSTR": "varying or string array",
 	} {
 		typ, ok := r.FindType(typeName)
 		if !ok {

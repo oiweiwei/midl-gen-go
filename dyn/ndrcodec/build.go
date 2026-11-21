@@ -7,6 +7,7 @@ import (
 	"github.com/oiweiwei/midl-gen-go/desc"
 	layout "github.com/oiweiwei/midl-gen-go/desc/ndr"
 	"github.com/oiweiwei/midl-gen-go/midl"
+	"github.com/oiweiwei/midl-gen-go/midl/expr"
 )
 
 // UnsupportedError reports an IDL construct the builder cannot marshal (yet).
@@ -43,7 +44,24 @@ func NewBuilder(reg *desc.Registry) *Builder {
 // Field returns the codec of the values of the field, e.g. of a struct field or a
 // parameter of a message.
 func (b *Builder) Field(f *desc.Field) (Codec[any], error) {
-	return b.node(f.Cursor(), f.Site(), where(f))
+	return b.node(f.Cursor(), f.Site(), scopeOf(f), f)
+}
+
+// scopeOf returns the scope of the members the field is one of.
+func scopeOf(f *desc.Field) *scope {
+	var fields []*desc.Field
+	switch {
+	case f.Owner != nil:
+		fields = f.Owner.Fields
+	case f.Message != nil:
+		fields = f.Message.Fields
+	}
+	sc := &scope{names: map[string]bool{}}
+	for _, o := range fields {
+		sc.names[o.Name] = true
+		sc.last = o.Name
+	}
+	return sc
 }
 
 // Type returns the codec of the values of a struct type.
@@ -61,17 +79,42 @@ func where(f *desc.Field) string {
 	return f.Name
 }
 
+// scope is what the members of one struct (or message) know of each other: the size_is of
+// an array refers to its siblings.
+type scope struct {
+	names map[string]bool
+	// last is the name of the last member: the one a conformant array may end the struct with.
+	last string
+}
+
+// checkSize verifies that the members a size expression refers to exist.
+func (sc *scope) checkSize(x expr.Expr, at string) error {
+	for _, id := range x.Idents() {
+		if !sc.names[id] {
+			return fmt.Errorf("ndrcodec: %s: the size %s refers to %q, which is not a member", at, x, id)
+		}
+	}
+	return nil
+}
+
 // node builds the codec for the type at the cursor and what follows it.
-func (b *Builder) node(c *desc.Cursor, site desc.Site, at string) (Codec[any], error) {
+func (b *Builder) node(c *desc.Cursor, site desc.Site, sc *scope, f *desc.Field) (Codec[any], error) {
+
+	at := where(f)
 
 	switch {
 
 	case c.Is(midl.TypePointer):
 		switch kind := site.EffectivePointer(c); kind {
 		case midl.PointerTypeUnique:
-			inner, err := b.node(c.Next(), site, at)
+			next := c.Next()
+			inner, err := b.node(next, site, sc, f)
 			if err != nil {
 				return nil, err
+			}
+			// a pointer to a conformant array is there if the array is not nil or not empty.
+			if next.Is(midl.TypeArray) && isConformantArray(next) {
+				return Any[*any](sizedPointer{elem: inner, size: arraySize(next)}), nil
 			}
 			return Any(Pointer(inner)), nil
 		default:
@@ -79,15 +122,7 @@ func (b *Builder) node(c *desc.Cursor, site desc.Site, at string) (Codec[any], e
 		}
 
 	case c.Is(midl.TypeArray):
-		arr := c.Array()
-		if !arr.IsFixed() || c.Dim().IsString {
-			return nil, &UnsupportedError{What: "conformant, varying or string array", Where: at}
-		}
-		elem, err := b.node(c.Next(), site, at)
-		if err != nil {
-			return nil, err
-		}
-		return Any(FixedArray(int(arr.Size()), elem)), nil
+		return b.array(c, site, sc, f)
 
 	case c.Is(midl.TypeStruct):
 		t := b.reg.TypeOf(c.Type())
@@ -102,6 +137,66 @@ func (b *Builder) node(c *desc.Cursor, site desc.Site, at string) (Codec[any], e
 	}
 
 	return nil, &UnsupportedError{What: c.Kind().String(), Where: at}
+}
+
+// isConformantArray reports whether the array at the cursor has a size known at run time
+// only from a size_is (not a string, not varying).
+func isConformantArray(c *desc.Cursor) bool {
+	d := c.Dim()
+	return !c.Array().IsFixed() && !d.IsString && !d.Size().Empty() && d.LengthIs.IsEmpty() && d.FirstIs.IsEmpty() && d.LastIs.IsEmpty()
+}
+
+func arraySize(c *desc.Cursor) sizeFunc { return exprSize(c.Dim().Size().Is()) }
+
+func (b *Builder) array(c *desc.Cursor, site desc.Site, sc *scope, f *desc.Field) (Codec[any], error) {
+
+	at := where(f)
+	arr, dim := c.Array(), c.Dim()
+
+	switch {
+
+	case arr.IsFixed() && !dim.IsString:
+		elem, err := b.node(c.Next(), site, sc, f)
+		if err != nil {
+			return nil, err
+		}
+		return Any(FixedArray(int(arr.Size()), elem)), nil
+
+	case dim.IsString && !arr.IsFixed() && dim.Size().Empty() && dim.LengthIs.IsEmpty() && layout.IsTopLevelArray(c):
+		// a [string] reached through a pointer: the size words and the characters are written by
+		// the runtime.
+		switch c.Next().Kind() {
+		case midl.TypeWChar, midl.TypeUint16, midl.TypeInt16:
+			return Any(UTF16String(dim.IsNullTerminated)), nil
+		case midl.TypeChar, midl.TypeUChar, midl.TypeUint8:
+			return Any(CharString(dim.IsNullTerminated)), nil
+		}
+		return nil, &UnsupportedError{What: "a string of " + c.Next().Kind().String(), Where: at}
+
+	case isConformantArray(c):
+		if dim.NoSizeLimit || dim.Dimension != 0 || c.Next().Is(midl.TypeArray) {
+			return nil, &UnsupportedError{What: "a multi-dimensional conformant array", Where: at}
+		}
+		size := dim.Size().Is()
+		if err := sc.checkSize(size, at); err != nil {
+			return nil, err
+		}
+		elem, err := b.node(c.Next(), site, sc, f)
+		if err != nil {
+			return nil, err
+		}
+		a := conformantArray[any]{elem: elem, size: exprSize(size)}
+		if !layout.IsTopLevelArray(c) {
+			// the array that ends a struct: its size word is hoisted.
+			if f.Owner == nil || f.Name != sc.last {
+				return nil, &UnsupportedError{What: "a conformant array that does not end its struct", Where: at}
+			}
+			a.hoisted = true
+		}
+		return Any[[]any](a), nil
+	}
+
+	return nil, &UnsupportedError{What: "a varying or string array of this form", Where: at}
 }
 
 // typeCodec builds, once, the codec of a struct.
@@ -123,9 +218,9 @@ func (b *Builder) typeCodec(t *desc.Type, at string) (Codec[any], error) {
 
 	cur := desc.OfType(t.Midl)
 
-	if layout.IsConformant(cur) || layout.IsVarying(cur) {
+	if layout.IsVarying(cur) {
 		b.forget(t)
-		return nil, &UnsupportedError{What: "a conformant or varying struct", Where: t.Name}
+		return nil, &UnsupportedError{What: "a varying struct", Where: t.Name}
 	}
 
 	sc.align = layout.Alignment(cur)
@@ -142,7 +237,55 @@ func (b *Builder) typeCodec(t *desc.Type, at string) (Codec[any], error) {
 		sc.fields = append(sc.fields, Field{Name: f.Name, Codec: codec})
 	}
 
+	if layout.IsConformant(cur) {
+		conf, err := b.conformance(t, sc)
+		if err != nil {
+			b.forget(t)
+			return nil, err
+		}
+		sc.conf = conf
+	}
+
 	return Any[Struct](sc), nil
+}
+
+// conformance describes how the size words of a conformant struct are computed: from its last
+// member, which is an array or another conformant struct.
+func (b *Builder) conformance(t *desc.Type, sc *structCodec) (*conformance, error) {
+
+	last := t.Fields[len(t.Fields)-1]
+	cur := last.Cursor()
+
+	switch {
+	case cur.Is(midl.TypeArray) && isConformantArray(cur):
+		size := exprSize(cur.Dim().Size().Is())
+		return &conformance{dims: 1, sizeInfo: func(v Struct) ([]uint64, error) {
+			n, err := size(&env{vals: v})
+			return []uint64{n}, err
+		}}, nil
+
+	case cur.Is(midl.TypeStruct):
+		inner := b.reg.TypeOf(cur.Type())
+		if inner == nil {
+			break
+		}
+		ic, err := b.typeCodec(inner, t.Name+"."+last.Name)
+		if err != nil {
+			return nil, err
+		}
+		nested, ok := ic.(anyCodec[Struct])
+		if !ok || nested.c.(*structCodec).conf == nil {
+			break
+		}
+		nc := nested.c.(*structCodec).conf
+		name := last.Name
+		return &conformance{dims: nc.dims, sizeInfo: func(v Struct) ([]uint64, error) {
+			iv, _ := v[name].(Struct)
+			return nc.sizeInfo(iv)
+		}}, nil
+	}
+
+	return nil, &UnsupportedError{What: "a conformant struct of this form", Where: t.Name + "." + last.Name}
 }
 
 func (b *Builder) forget(t *desc.Type) {
