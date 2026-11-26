@@ -1,0 +1,16 @@
+[uuid(aaaaaaaa-0000-0000-0000-000000000005), version(1.0)]
+interface t4
+{
+    typedef struct { long v; } LEAF;
+    typedef struct { [ref] long *r; [ref] LEAF *l; } REFS;
+    typedef struct { long id; [ptr] long *p; [ptr] LEAF *q; } FULLS;
+    typedef [v1_enum] enum { A1 = 1, B1 = 2 } E1;
+    typedef enum { X2, Y2 } E2;
+    typedef struct { E1 e; E2 f; short s; } ENUMS;
+    typedef [switch_type(long)] union { [case(1)] long a; [case(2)] short b; [case(3)] LEAF c; [default] ; } U;
+    typedef struct { long kind; [switch_is(kind)] U u; long tail; } WITHU;
+    typedef union switch (long k) { case 1: long a; case 2: short b; default: ; } ENCU;
+    typedef struct { ENCU e; } WITHENCU;
+
+    void Ping([in] handle_t h, [in] long x);
+}

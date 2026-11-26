@@ -13,6 +13,7 @@ import (
 	t1 "github.com/oiweiwei/midl-gen-go/dyn/ndrcodec/internal/gen/t1/t1/v1"
 	t2 "github.com/oiweiwei/midl-gen-go/dyn/ndrcodec/internal/gen/t2/t2/v1"
 	t3 "github.com/oiweiwei/midl-gen-go/dyn/ndrcodec/internal/gen/t3/t3/v1"
+	t4 "github.com/oiweiwei/midl-gen-go/dyn/ndrcodec/internal/gen/t4/t4/v1"
 	"github.com/oiweiwei/midl-gen-go/midl"
 )
 
@@ -21,6 +22,9 @@ import (
 // value of the IDL type.
 
 func ptr(v any) *any { return &v }
+
+// dunion is a dynamic union: the discriminant and the value of the arm.
+type dunion struct{ sw, val any }
 
 type staticType interface {
 	ndr.Marshaler
@@ -134,6 +138,28 @@ func cases() []diffCase {
 		{"conformant varying struct, prepared", "t3.idl", "CONFVARY", &t3.Confvary{Data: []int32{7, 8, 9}}, func() staticType { return &t3.Confvary{} },
 			ndrcodec.Struct{"n": int32(0), "m": int32(0), "data": []any{int32(7), int32(8), int32(9)}},
 			ndrcodec.Struct{"n": int32(3), "m": int32(3), "data": []any{int32(7), int32(8), int32(9)}}},
+
+		// pointers of the other kinds.
+		{"ref pointers", "t4.idl", "REFS", &t4.Refs{R: 5, L: &t4.Leaf{V: 7}}, func() staticType { return &t4.Refs{} },
+			ndrcodec.Struct{"r": ptr(int32(5)), "l": ptr(ndrcodec.Struct{"v": int32(7)})}, nil},
+		{"full pointers", "t4.idl", "FULLS", &t4.Fulls{Id: 1, P: 5, Q: &t4.Leaf{V: 2}}, func() staticType { return &t4.Fulls{} },
+			ndrcodec.Struct{"id": int32(1), "p": ptr(int32(5)), "q": ptr(ndrcodec.Struct{"v": int32(2)})}, nil},
+
+		// enumerations: 32 bits for v1_enum, 16 otherwise.
+		{"enums", "t4.idl", "ENUMS", &t4.Enums{E: t4.E1B1, F: t4.E2Y2, S: 3}, func() staticType { return &t4.Enums{} },
+			ndrcodec.Struct{"e": uint32(2), "f": uint16(1), "s": int16(3)}, nil},
+
+		// unions: the discriminant is a member, and is written again in front of the arm.
+		{"union, primitive arm", "t4.idl", "WITHU", &t4.Withu{Kind: 1, U: &t4.U{Value: &t4.U_A{A: 9}}, Tail: 5}, func() staticType { return &t4.Withu{} },
+			ndrcodec.Struct{"kind": int32(1), "u": dunion{int32(1), int32(9)}, "tail": int32(5)}, nil},
+		{"union, short arm", "t4.idl", "WITHU", &t4.Withu{Kind: 2, U: &t4.U{Value: &t4.U_B{B: -3}}, Tail: 5}, func() staticType { return &t4.Withu{} },
+			ndrcodec.Struct{"kind": int32(2), "u": dunion{int32(2), int16(-3)}, "tail": int32(5)}, nil},
+		{"union, struct arm", "t4.idl", "WITHU", &t4.Withu{Kind: 3, U: &t4.U{Value: &t4.U_C{C: &t4.Leaf{V: 4}}}, Tail: 5}, func() staticType { return &t4.Withu{} },
+			ndrcodec.Struct{"kind": int32(3), "u": dunion{int32(3), ndrcodec.Struct{"v": int32(4)}}, "tail": int32(5)}, nil},
+		{"union, default arm is empty", "t4.idl", "WITHU", &t4.Withu{Kind: 9, U: &t4.U{}, Tail: 5}, func() staticType { return &t4.Withu{} },
+			ndrcodec.Struct{"kind": int32(9), "u": dunion{int32(9), nil}, "tail": int32(5)}, nil},
+		{"encapsulated union", "t4.idl", "WITHENCU", &t4.Withencu{E: &t4.Encu{K: 2, Value: &t4.Encu_B{B: 6}}}, func() staticType { return &t4.Withencu{} },
+			ndrcodec.Struct{"e": dunion{int32(2), int16(6)}}, nil},
 	}
 }
 

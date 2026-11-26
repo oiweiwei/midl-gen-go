@@ -51,6 +51,8 @@ func (b *Builder) describeType(t *desc.Type, at string) (*ndrreflect.TypeDesc, e
 	d.Align = layout.Alignment(cur)
 	d.Pad = int(cur.Layer().Pad)
 
+	var unions []int // members that are unions without a discriminant of their own
+
 	last := t.Midl.Struct.LastFieldIndex()
 	if layout.IsConformant(cur) || layout.IsVarying(cur) {
 		// the member that ends a conformant struct is not followed by the gap, it is
@@ -69,6 +71,17 @@ func (b *Builder) describeType(t *desc.Type, at string) (*ndrreflect.TypeDesc, e
 		if err != nil {
 			return fail(err)
 		}
+		if typ.Kind == ndrreflect.KindUnion && !typ.Encapsulated {
+			// the discriminant of the union is another member, so this use of the union is its own.
+			sw, ok := f.Midl.Attrs.SwitchIs.FirstIdent()
+			if !ok || !names[sw] {
+				return fail(&UnsupportedError{What: "a union without a switch_is that is a member", Where: where(f)})
+			}
+			c := *typ
+			c.SwitchIs = sw
+			typ = &c
+			unions = append(unions, len(d.Fields))
+		}
 		fd.Type = typ
 		d.Fields = append(d.Fields, fd)
 
@@ -76,6 +89,72 @@ func (b *Builder) describeType(t *desc.Type, at string) (*ndrreflect.TypeDesc, e
 		if i == last && layout.PlainAlignment(f.Cursor()) != layout.PlainAlignment(cur) && d.Align > 1 {
 			d.Gap = d.Align
 		}
+	}
+
+	// the discriminant of such a union is of the type of the member it is in.
+	for _, i := range unions {
+		u := d.Fields[i].Type
+		if j := d.FieldIndex(u.SwitchIs); j >= 0 && d.Fields[j].Type != nil {
+			u.Switch = d.Fields[j].Type
+		}
+	}
+
+	return d, nil
+}
+
+// describeUnion describes a union type: the cases and, for an encapsulated union, the discriminant.
+func (b *Builder) describeUnion(t *desc.Type, c *desc.Cursor, at string) (*ndrreflect.TypeDesc, error) {
+
+	b.mu.Lock()
+	d, ok := b.descs[t]
+	if ok {
+		b.mu.Unlock()
+		return d, nil
+	}
+	d = &ndrreflect.TypeDesc{Kind: ndrreflect.KindUnion, Name: t.Name}
+	b.descs[t] = d
+	b.mu.Unlock()
+
+	fail := func(err error) (*ndrreflect.TypeDesc, error) {
+		b.mu.Lock()
+		delete(b.descs, t)
+		b.mu.Unlock()
+		return nil, err
+	}
+
+	d.Align = layout.Alignment(c)
+
+	if t.Switch != nil {
+		d.Encapsulated = true
+		k, ok := primitiveKind(desc.OfType(t.Switch.Type).Kind())
+		if !ok {
+			return fail(&UnsupportedError{What: "a discriminant of this type", Where: at})
+		}
+		d.Switch = &ndrreflect.TypeDesc{Kind: k}
+	}
+
+	for _, uc := range t.Cases {
+		cd := ndrreflect.CaseDesc{Default: uc.Default}
+		for _, l := range uc.Labels {
+			n, ok := l.Int64()
+			if !ok {
+				return fail(&UnsupportedError{What: "a label of the union that is not an integer: " + l.String(), Where: at})
+			}
+			cd.Labels = append(cd.Labels, n)
+		}
+		if len(uc.Arms) > 1 {
+			return fail(&UnsupportedError{What: "a union arm of several members", Where: at})
+		}
+		if len(uc.Arms) == 1 {
+			arm := uc.Arms[0]
+			cd.Name = arm.Name
+			typ, err := b.describeNode(arm.Cursor(), arm.Site(), at+"."+arm.Name, nil)
+			if err != nil {
+				return fail(err)
+			}
+			cd.Type = typ
+		}
+		d.Cases = append(d.Cases, cd)
 	}
 
 	return d, nil
@@ -88,15 +167,37 @@ func (b *Builder) describeNode(c *desc.Cursor, site desc.Site, at string, names 
 	switch {
 
 	case c.Is(midl.TypePointer):
-		kind := site.EffectivePointer(c)
-		if kind != midl.PointerTypeUnique {
+		var pk ndrreflect.PointerKind
+		switch kind := site.EffectivePointer(c); kind {
+		case midl.PointerTypeUnique:
+			pk = ndrreflect.PointerUnique
+		case midl.PointerTypeRef:
+			pk = ndrreflect.PointerRef
+		case midl.PointerTypePtr:
+			pk = ndrreflect.PointerFull
+		default:
 			return nil, &UnsupportedError{What: "[" + kind.String() + "] pointer", Where: at}
 		}
 		elem, err := b.describeNode(c.Next(), site, at, names)
 		if err != nil {
 			return nil, err
 		}
-		return &ndrreflect.TypeDesc{Kind: ndrreflect.KindPointer, Elem: elem}, nil
+		return &ndrreflect.TypeDesc{Kind: ndrreflect.KindPointer, Pointer: pk, Elem: elem}, nil
+
+	case c.Is(midl.TypeEnum):
+		// an enumeration is 32 bits for v1_enum and 16 bits otherwise.
+		k := ndrreflect.KindUint16
+		if layout.PlainAlignment(c) == 4 {
+			k = ndrreflect.KindUint32
+		}
+		return &ndrreflect.TypeDesc{Kind: k, Enum: true}, nil
+
+	case c.Is(midl.TypeUnion):
+		t := b.reg.TypeOf(c.Type())
+		if t == nil {
+			return nil, &UnsupportedError{What: "a union that is not in the registry", Where: at}
+		}
+		return b.describeUnion(t, c, at)
 
 	case c.Is(midl.TypeArray):
 		arr, dim := c.Array(), c.Dim()

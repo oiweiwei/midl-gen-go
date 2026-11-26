@@ -31,6 +31,17 @@ func toValue(t *ndrreflect.TypeDesc, v any) any {
 			out[i] = toValue(t.Elem, a[i])
 		}
 		return out
+	case ndrreflect.KindUnion:
+		d, _ := v.(dunion)
+		u := ndrreflect.NewUnion(t)
+		var arm any
+		if c := t.CaseFor(mustInt64(d.sw)); c != nil && c.Type != nil {
+			arm = toValue(c.Type, d.val)
+		}
+		if err := u.Select(d.sw, arm); err != nil {
+			panic(err)
+		}
+		return u
 	case ndrreflect.KindPointer:
 		p, _ := v.(*any)
 		if p == nil {
@@ -98,4 +109,12 @@ func TestDifferentialReflect(t *testing.T) {
 
 func asUnsupported(err error, target **ndrcodec.UnsupportedError) bool {
 	return errors.As(err, target)
+}
+
+func mustInt64(v any) int64 {
+	n, err := ndrreflect.Int64Of(v)
+	if err != nil {
+		panic(err)
+	}
+	return n
 }
