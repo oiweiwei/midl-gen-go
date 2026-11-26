@@ -338,3 +338,69 @@ func (e structEnv) LookupExpr(name string) (expr.Expr, bool) {
 	}
 	return toExpr(v)
 }
+
+// DescribeOperation function returns the runtime descriptor of an operation: the messages of
+// the request and of the response. The parameters are written one after another, each followed
+// by the referents of its pointers; the [ref] pointer that a parameter is, is not on the wire: only
+// what it points to is.
+func (b *Builder) DescribeOperation(op *desc.Operation) (*ndrreflect.OperationDesc, error) {
+
+	d := &ndrreflect.OperationDesc{Name: "/" + op.Interface.Name + "/" + op.Name, Num: op.Num}
+
+	var err error
+	if d.Request, err = b.describeMessage(op.Request()); err != nil {
+		return nil, err
+	}
+	if d.Response, err = b.describeMessage(op.Response()); err != nil {
+		return nil, err
+	}
+	return d, d.Validate()
+}
+
+func (b *Builder) describeMessage(m *desc.Message) (*ndrreflect.TypeDesc, error) {
+
+	d := &ndrreflect.TypeDesc{Kind: ndrreflect.KindStruct, Name: m.Name, Params: true}
+
+	names := map[string]bool{}
+	for _, f := range m.Fields {
+		names[f.Name] = true
+	}
+
+	var unions []int
+
+	for _, f := range m.Fields {
+
+		at := m.Name + "." + f.Name
+		fd := ndrreflect.FieldDesc{Name: f.Name}
+
+		c := f.Cursor()
+		if c.Is(midl.TypePointer) && f.Site().EffectivePointer(c) == midl.PointerTypeRef {
+			c = c.Next() // the pointer of a top-level [ref] parameter is not transmitted.
+		}
+
+		typ, err := b.describeNode(c, f.Site(), at, names)
+		if err != nil {
+			return nil, err
+		}
+		if typ.Kind == ndrreflect.KindUnion && !typ.Encapsulated {
+			sw, ok := f.Midl.Attrs.SwitchIs.FirstIdent()
+			if !ok || !names[sw] {
+				return nil, &UnsupportedError{What: "a union without a switch_is that is a member", Where: at}
+			}
+			cp := *typ
+			cp.SwitchIs = sw
+			typ = &cp
+			unions = append(unions, len(d.Fields))
+		}
+		fd.Type = typ
+		d.Fields = append(d.Fields, fd)
+	}
+
+	for _, i := range unions {
+		u := d.Fields[i].Type
+		if j := d.FieldIndex(u.SwitchIs); j >= 0 {
+			u.Switch = d.Fields[j].Type
+		}
+	}
+	return d, nil
+}

@@ -1,0 +1,8 @@
+[uuid(aaaaaaaa-0000-0000-0000-000000000006), version(1.0), pointer_default(unique)]
+interface t5
+{
+    typedef struct { long v; } LEAF;
+
+    long Op([in] handle_t h, [in] long x, [in, string] wchar_t *name, [out] long *y,
+            [in, out] LEAF *l, [in] long n, [in, size_is(n)] long *data, [out, ref] LEAF **out);
+}
