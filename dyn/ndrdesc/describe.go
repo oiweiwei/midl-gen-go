@@ -366,7 +366,7 @@ func (e structEnv) LookupExpr(name string) (expr.Expr, bool) {
 // what it points to is.
 func (b *Builder) DescribeOperation(op *desc.Operation) (*ndrreflect.OperationDesc, error) {
 
-	d := &ndrreflect.OperationDesc{Name: "/" + op.Interface.Name + "/" + op.Name, Num: op.Num}
+	d := &ndrreflect.OperationDesc{Name: fmt.Sprintf("/%s/v%d/%s", op.Interface.Name, op.Interface.Version.Major, op.Name), Num: op.Num}
 
 	var err error
 	if d.Request, err = b.describeMessage(op.Request()); err != nil {

@@ -38,6 +38,10 @@ func TestCOMOperation(t *testing.T) {
 		t.Fatal(err)
 	}
 
+	if s := (&ifoo.OpRequest{}); d.Num != s.OpNum() || d.Name != s.OpName() {
+		t.Errorf("operation %d %q, generated %d %q", d.Num, d.Name, s.OpNum(), s.OpName())
+	}
+
 	t.Run("request", func(t *testing.T) {
 		want, err := ndr.Marshal(&ifoo.OpRequest{
 			This: &dcom.ORPCThis{Version: &dcom.COMVersion{MajorVersion: 5, MinorVersion: 7}, Flags: 0, CID: &dcom.CID{}},

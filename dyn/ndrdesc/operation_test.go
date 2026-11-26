@@ -5,6 +5,7 @@ import (
 	"reflect"
 	"testing"
 
+	"github.com/oiweiwei/go-msrpc/dcerpc"
 	"github.com/oiweiwei/go-msrpc/ndr"
 	ndrreflect "github.com/oiweiwei/go-msrpc/ndr/reflect"
 	"github.com/oiweiwei/midl-gen-go/dyn/ndrdesc"
@@ -28,12 +29,13 @@ func TestOperation(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if d.Num != 0 {
-		t.Errorf("opnum %d", d.Num)
+	// the number and the name are those of generated code.
+	if s := (&t5.OpRequest{}); d.Num != s.OpNum() || d.Name != s.OpName() {
+		t.Errorf("operation %d %q, generated %d %q", d.Num, d.Name, s.OpNum(), s.OpName())
 	}
 
 	call := ndrreflect.NewCall(d)
-	var _ ndr.Operation = call
+	var _ dcerpc.Operation = call // what a client invokes
 
 	t.Run("request", func(t *testing.T) {
 
