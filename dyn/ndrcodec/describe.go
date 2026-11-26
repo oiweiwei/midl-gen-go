@@ -1,10 +1,12 @@
 package ndrcodec
 
 import (
+	"fmt"
 	ndrreflect "github.com/oiweiwei/go-msrpc/ndr/reflect"
 	"github.com/oiweiwei/midl-gen-go/desc"
 	layout "github.com/oiweiwei/midl-gen-go/desc/ndr"
 	"github.com/oiweiwei/midl-gen-go/midl"
+	"github.com/oiweiwei/midl-gen-go/midl/expr"
 )
 
 // Describe function returns the runtime descriptor (ndrreflect.TypeDesc) of a struct type: what the
@@ -41,14 +43,24 @@ func (b *Builder) describeType(t *desc.Type, at string) (*ndrreflect.TypeDesc, e
 
 	cur := desc.OfType(t.Midl)
 
-	if layout.IsConformant(cur) || layout.IsVarying(cur) {
-		return fail(&UnsupportedError{What: "a conformant or varying struct", Where: at})
+	if layout.IsVarying(cur) {
+		return fail(&UnsupportedError{What: "a varying struct", Where: at})
+	}
+
+	names := map[string]bool{}
+	for _, f := range t.Fields {
+		names[f.Name] = true
 	}
 
 	d.Align = layout.Alignment(cur)
 	d.Pad = int(cur.Layer().Pad)
 
 	last := t.Midl.Struct.LastFieldIndex()
+	if layout.IsConformant(cur) {
+		// the member that ends a conformant struct is not followed by the gap, it is
+		// the one before it that is.
+		last--
+	}
 
 	for i, f := range t.Fields {
 		fd := ndrreflect.FieldDesc{Name: f.Name}
@@ -57,7 +69,7 @@ func (b *Builder) describeType(t *desc.Type, at string) (*ndrreflect.TypeDesc, e
 			d.Fields = append(d.Fields, fd)
 			continue
 		}
-		typ, err := b.describeNode(f.Cursor(), f.Site(), where(f))
+		typ, err := b.describeNode(f.Cursor(), f.Site(), where(f), names)
 		if err != nil {
 			return fail(err)
 		}
@@ -73,7 +85,9 @@ func (b *Builder) describeType(t *desc.Type, at string) (*ndrreflect.TypeDesc, e
 	return d, nil
 }
 
-func (b *Builder) describeNode(c *desc.Cursor, site desc.Site, at string) (*ndrreflect.TypeDesc, error) {
+// describeNode describes the type at the cursor; names are the members of the struct it
+// belongs to, which the sizes of arrays refer to.
+func (b *Builder) describeNode(c *desc.Cursor, site desc.Site, at string, names map[string]bool) (*ndrreflect.TypeDesc, error) {
 
 	switch {
 
@@ -82,7 +96,7 @@ func (b *Builder) describeNode(c *desc.Cursor, site desc.Site, at string) (*ndrr
 		if kind != midl.PointerTypeUnique {
 			return nil, &UnsupportedError{What: "[" + kind.String() + "] pointer", Where: at}
 		}
-		elem, err := b.describeNode(c.Next(), site, at)
+		elem, err := b.describeNode(c.Next(), site, at, names)
 		if err != nil {
 			return nil, err
 		}
@@ -90,14 +104,44 @@ func (b *Builder) describeNode(c *desc.Cursor, site desc.Site, at string) (*ndrr
 
 	case c.Is(midl.TypeArray):
 		arr, dim := c.Array(), c.Dim()
-		if !arr.IsFixed() || dim.IsString {
-			return nil, &UnsupportedError{What: "a conformant, varying or string array", Where: at}
+
+		switch {
+
+		case arr.IsFixed() && !dim.IsString:
+			elem, err := b.describeNode(c.Next(), site, at, names)
+			if err != nil {
+				return nil, err
+			}
+			return &ndrreflect.TypeDesc{Kind: ndrreflect.KindArray, Len: int(arr.Size()), Elem: elem}, nil
+
+		case dim.IsString && !arr.IsFixed() && dim.Size().Empty() && dim.LengthIs.IsEmpty() && layout.IsTopLevelArray(c):
+			// a [string] reached through a pointer: the runtime writes the size words and the characters.
+			switch c.Next().Kind() {
+			case midl.TypeWChar, midl.TypeUint16, midl.TypeInt16:
+				return &ndrreflect.TypeDesc{Kind: ndrreflect.KindString, CharSize: 2, Terminated: dim.IsNullTerminated}, nil
+			case midl.TypeChar, midl.TypeUChar, midl.TypeUint8:
+				return &ndrreflect.TypeDesc{Kind: ndrreflect.KindString, CharSize: 1, Terminated: dim.IsNullTerminated}, nil
+			}
+			return nil, &UnsupportedError{What: "a string of " + c.Next().Kind().String(), Where: at}
+
+		case isConformantArray(c):
+			if dim.NoSizeLimit || dim.Dimension != 0 || c.Next().Is(midl.TypeArray) {
+				return nil, &UnsupportedError{What: "a multi-dimensional conformant array", Where: at}
+			}
+			size := dim.Size().Is()
+			for _, id := range size.Idents() {
+				if !names[id] {
+					return nil, &UnsupportedError{What: "a size that refers to " + id + ", which is not a member", Where: at}
+				}
+			}
+			elem, err := b.describeNode(c.Next(), site, at, names)
+			if err != nil {
+				return nil, err
+			}
+			return &ndrreflect.TypeDesc{Kind: ndrreflect.KindArray, Elem: elem, Size: boundOf(size)}, nil
 		}
-		elem, err := b.describeNode(c.Next(), site, at)
-		if err != nil {
-			return nil, err
-		}
-		return &ndrreflect.TypeDesc{Kind: ndrreflect.KindArray, Len: int(arr.Size()), Elem: elem}, nil
+
+		return nil, &UnsupportedError{What: "a varying or string array of this form", Where: at}
 
 	case c.Is(midl.TypeStruct):
 		t := b.reg.TypeOf(c.Type())
@@ -140,4 +184,37 @@ func primitiveKind(k midl.Kind) (ndrreflect.Kind, bool) {
 		return ndrreflect.KindBool, true
 	}
 	return 0, false
+}
+
+// boundOf returns the size of a conformant array: the member it is, or the expression
+// over the members.
+func boundOf(x expr.Expr) *ndrreflect.Bound {
+	if ids := x.Idents(); len(ids) == 1 && x.String() == ids[0] {
+		return &ndrreflect.Bound{Field: ids[0]}
+	}
+	return &ndrreflect.Bound{Func: func(s *ndrreflect.Struct) (uint64, error) {
+		r, err := x.Eval(structEnv{s})
+		if err != nil {
+			return 0, fmt.Errorf("size %s: %w", x, err)
+		}
+		if v, ok := r.Int64(); ok {
+			return uint64(v), nil
+		}
+		if v, ok := r.Uint64(); ok {
+			return v, nil
+		}
+		return 0, fmt.Errorf("size %s is not an integer", x)
+	}}
+}
+
+// structEnv gives the members of a dynamic struct to an expression.
+type structEnv struct{ s *ndrreflect.Struct }
+
+// LookupExpr implements expr.Env.
+func (e structEnv) LookupExpr(name string) (expr.Expr, bool) {
+	v, ok := e.s.Field(name)
+	if !ok {
+		return expr.Expr{}, false
+	}
+	return toExpr(v)
 }

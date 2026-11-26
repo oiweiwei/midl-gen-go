@@ -77,8 +77,12 @@ func TestDifferentialReflect(t *testing.T) {
 			if err := ndr.Unmarshal(want, back); err != nil {
 				t.Fatal(err)
 			}
-			if !reflect.DeepEqual(back, val) {
-				t.Errorf("read another value\n got  %#v\n want %#v", back, val)
+			wantBack := val
+			if tc.decoded != nil {
+				wantBack = toValue(d, tc.decoded).(*ndrreflect.Struct)
+			}
+			if !reflect.DeepEqual(back, wantBack) {
+				t.Errorf("read another value\n got  %#v\n want %#v", back, wantBack)
 			}
 
 			fresh := tc.fresh()
