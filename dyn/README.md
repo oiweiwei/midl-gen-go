@@ -23,11 +23,13 @@ null pointer. A `map[string]any` form is to be built on top of that.
 Primitives; fixed arrays; structs (nested, recursive); unique, `[ref]` and `[ptr]` pointers
 (full pointers alias on read); strings behind a pointer; conformant arrays and conformant varying
 arrays (`size_is`, `length_is`), behind a pointer or ending a struct; conformant structs; enumerations;
-unions (encapsulated or with `switch_is`); operations (request and response, `[ref]` parameters).
+unions (encapsulated or with `switch_is`); operations (request and response, `[ref]` parameters); COM
+operations (the registry adds the `ORPCTHIS` / `ORPCTHAT` parameters, which are ordinary structs, extension
+arrays with expression-valued `size_is` included; needs `dcom.idl`).
 
 Everything else is an `UnsupportedError` that says what and where, never a silent mis-marshal. Not
-yet: pipes, multi-dimensional arrays, `ms_union`, union arms of several members, COM
-(`ORPCTHIS` / `ORPCTHAT`), arrays of conformant arrays.
+yet: pipes, multi-dimensional arrays, `ms_union`, union arms of several members, arrays of
+conformant arrays.
 
 **Inline varying arrays and fixed strings are unsupported on purpose.** The generator is inconsistent
 for `[length_is(m)] long data[4]` (no offset and length words), `[string] char name[8]` (words written)

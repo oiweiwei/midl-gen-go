@@ -1,0 +1,7 @@
+import "dcom.idl";
+
+[object, uuid(bbbbbbbb-0000-0000-0000-000000000001), pointer_default(unique)]
+interface IFoo : IUnknown
+{
+    HRESULT Op([in] long x, [out] long *y);
+}
