@@ -1,0 +1,11 @@
+[uuid(aaaaaaaa-0000-0000-0000-000000000004), version(1.0)]
+interface t3
+{
+    typedef struct { long n; long m; [size_is(n), length_is(m)] long *data; } CONFVARYPTR;
+    typedef struct { long m; [length_is(m)] long data[4]; long tail; } VARYFIX;
+    typedef struct { long id; [string] char name[8]; } FIXSTR;
+    typedef struct { [string] wchar_t name[4]; short s; } FIXWSTR;
+    typedef struct { long n; long m; [size_is(n), length_is(m)] long data[]; } CONFVARY;
+
+    void Ping([in] handle_t h, [in] long x);
+}

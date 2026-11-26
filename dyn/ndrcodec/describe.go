@@ -43,10 +43,6 @@ func (b *Builder) describeType(t *desc.Type, at string) (*ndrreflect.TypeDesc, e
 
 	cur := desc.OfType(t.Midl)
 
-	if layout.IsVarying(cur) {
-		return fail(&UnsupportedError{What: "a varying struct", Where: at})
-	}
-
 	names := map[string]bool{}
 	for _, f := range t.Fields {
 		names[f.Name] = true
@@ -56,7 +52,7 @@ func (b *Builder) describeType(t *desc.Type, at string) (*ndrreflect.TypeDesc, e
 	d.Pad = int(cur.Layer().Pad)
 
 	last := t.Midl.Struct.LastFieldIndex()
-	if layout.IsConformant(cur) {
+	if layout.IsConformant(cur) || layout.IsVarying(cur) {
 		// the member that ends a conformant struct is not followed by the gap, it is
 		// the one before it that is.
 		last--
@@ -124,6 +120,22 @@ func (b *Builder) describeNode(c *desc.Cursor, site desc.Site, at string, names 
 			}
 			return nil, &UnsupportedError{What: "a string of " + c.Next().Kind().String(), Where: at}
 
+		case isConformantVaryingArray(c):
+			if dim.NoSizeLimit || dim.Dimension != 0 || c.Next().Is(midl.TypeArray) {
+				return nil, &UnsupportedError{What: "a multi-dimensional conformant array", Where: at}
+			}
+			size, length := dim.Size().Is(), dim.LengthIs
+			for _, id := range append(size.Idents(), length.Idents()...) {
+				if !names[id] {
+					return nil, &UnsupportedError{What: "a size that refers to " + id + ", which is not a member", Where: at}
+				}
+			}
+			elem, err := b.describeNode(c.Next(), site, at, names)
+			if err != nil {
+				return nil, err
+			}
+			return &ndrreflect.TypeDesc{Kind: ndrreflect.KindArray, Elem: elem, Size: boundOf(size), Length: boundOf(length)}, nil
+
 		case isConformantArray(c):
 			if dim.NoSizeLimit || dim.Dimension != 0 || c.Next().Is(midl.TypeArray) {
 				return nil, &UnsupportedError{What: "a multi-dimensional conformant array", Where: at}
@@ -141,7 +153,7 @@ func (b *Builder) describeNode(c *desc.Cursor, site desc.Site, at string, names 
 			return &ndrreflect.TypeDesc{Kind: ndrreflect.KindArray, Elem: elem, Size: boundOf(size)}, nil
 		}
 
-		return nil, &UnsupportedError{What: "a varying or string array of this form", Where: at}
+		return nil, &UnsupportedError{What: "a varying array that is not conformant, or a fixed string (the generator is inconsistent for them)", Where: at}
 
 	case c.Is(midl.TypeStruct):
 		t := b.reg.TypeOf(c.Type())
@@ -184,6 +196,13 @@ func primitiveKind(k midl.Kind) (ndrreflect.Kind, bool) {
 		return ndrreflect.KindBool, true
 	}
 	return 0, false
+}
+
+// isConformantVaryingArray reports whether the array at the cursor has a size (size_is) and a
+// length (length_is) known at run time only.
+func isConformantVaryingArray(c *desc.Cursor) bool {
+	d := c.Dim()
+	return !c.Array().IsFixed() && !d.IsString && !d.Size().Empty() && !d.LengthIs.IsEmpty() && d.FirstIs.IsEmpty() && d.LastIs.IsEmpty()
 }
 
 // boundOf returns the size of a conformant array: the member it is, or the expression

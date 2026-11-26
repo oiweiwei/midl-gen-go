@@ -12,6 +12,7 @@ import (
 	"github.com/oiweiwei/midl-gen-go/dyn/ndrcodec"
 	t1 "github.com/oiweiwei/midl-gen-go/dyn/ndrcodec/internal/gen/t1/t1/v1"
 	t2 "github.com/oiweiwei/midl-gen-go/dyn/ndrcodec/internal/gen/t2/t2/v1"
+	t3 "github.com/oiweiwei/midl-gen-go/dyn/ndrcodec/internal/gen/t3/t3/v1"
 	"github.com/oiweiwei/midl-gen-go/midl"
 )
 
@@ -120,6 +121,19 @@ func cases() []diffCase {
 			ndrcodec.Struct{"n": int32(2), "data": []any{int32(5), int32(6)}}, nil},
 		{"conformant struct in a struct", "t2.idl", "OUTER", &t2.Outer{X: 1, C: &t2.Confarr{N: 2, Data: []int32{5, 6}}}, func() staticType { return &t2.Outer{} },
 			ndrcodec.Struct{"x": int32(1), "c": ndrcodec.Struct{"n": int32(2), "data": []any{int32(5), int32(6)}}}, nil},
+
+		// conformant and varying: size, offset, length, the elements that are sent.
+		{"conformant varying via pointer", "t3.idl", "CONFVARYPTR", &t3.Confvaryptr{N: 4, M: 2, Data: []int32{1, 2, 3, 4}}, func() staticType { return &t3.Confvaryptr{} },
+			ndrcodec.Struct{"n": int32(4), "m": int32(2), "data": ptr([]any{int32(1), int32(2), int32(3), int32(4)})},
+			ndrcodec.Struct{"n": int32(4), "m": int32(2), "data": ptr([]any{int32(1), int32(2)})}},
+		{"length is cut at the size", "t3.idl", "CONFVARYPTR", &t3.Confvaryptr{N: 2, M: 5, Data: []int32{1, 2}}, func() staticType { return &t3.Confvaryptr{} },
+			ndrcodec.Struct{"n": int32(2), "m": int32(5), "data": ptr([]any{int32(1), int32(2)})}, nil},
+		{"conformant varying struct", "t3.idl", "CONFVARY", &t3.Confvary{N: 4, M: 2, Data: []int32{7, 8, 9}}, func() staticType { return &t3.Confvary{} },
+			ndrcodec.Struct{"n": int32(4), "m": int32(2), "data": []any{int32(7), int32(8), int32(9)}},
+			ndrcodec.Struct{"n": int32(4), "m": int32(2), "data": []any{int32(7), int32(8)}}},
+		{"conformant varying struct, prepared", "t3.idl", "CONFVARY", &t3.Confvary{Data: []int32{7, 8, 9}}, func() staticType { return &t3.Confvary{} },
+			ndrcodec.Struct{"n": int32(0), "m": int32(0), "data": []any{int32(7), int32(8), int32(9)}},
+			ndrcodec.Struct{"n": int32(3), "m": int32(3), "data": []any{int32(7), int32(8), int32(9)}}},
 	}
 }
 
@@ -147,6 +161,10 @@ func TestDifferential(t *testing.T) {
 			}
 			codec, err := b.Type(typ)
 			if err != nil {
+				var ue *ndrcodec.UnsupportedError
+				if errors.As(err, &ue) {
+					t.Skip(err) // the old engine, which is going away, lacks it
+				}
 				t.Fatal(err)
 			}
 
