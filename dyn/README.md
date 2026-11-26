@@ -16,7 +16,12 @@ A dynamic value is a Go primitive (`char` is `uint8`, `wchar_t` is `uint16`, an 
 `uint16` / `uint32` it is written as), a `string`, a `*ndr/reflect.Struct` (members in the order of the
 wire, `Get` / `Set` / `Field` / `SetField` check the type), `[]any` for an array, a `*Union` (the
 discriminant and the value of the arm), and for a pointer the value of its referent, `nil` being the
-null pointer. A `map[string]any` form is to be built on top of that.
+null pointer.
+
+The `map[string]any` form is sugar on top (`ndr/reflect`: `Coerce`, `FromMap`, `(*Struct).ToMap`, `Plain`):
+any Go number becomes the primitive of the kind (range-checked; a whole float is accepted, as JSON gives
+it), a map a struct, a slice an array, `{"switch": sw, "value": arm}` a union. A document decoded from
+JSON goes on the wire and back.
 
 ## What is supported
 
