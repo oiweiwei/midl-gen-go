@@ -1,4 +1,4 @@
-package ndrcodec
+package ndrdesc
 
 import (
 	"fmt"
@@ -7,6 +7,7 @@ import (
 	layout "github.com/oiweiwei/midl-gen-go/desc/ndr"
 	"github.com/oiweiwei/midl-gen-go/midl"
 	"github.com/oiweiwei/midl-gen-go/midl/expr"
+	"math/big"
 )
 
 // Describe function returns the runtime descriptor (ndrreflect.TypeDesc) of a struct type: what the
@@ -67,6 +68,9 @@ func (b *Builder) describeType(t *desc.Type, at string) (*ndrreflect.TypeDesc, e
 			d.Fields = append(d.Fields, fd)
 			continue
 		}
+		if err := checkInlineVarying(f, where(f)); err != nil {
+			return fail(err)
+		}
 		typ, err := b.describeNode(f.Cursor(), f.Site(), where(f), names)
 		if err != nil {
 			return fail(err)
@@ -100,6 +104,20 @@ func (b *Builder) describeType(t *desc.Type, at string) (*ndrreflect.TypeDesc, e
 	}
 
 	return d, nil
+}
+
+// checkInlineVarying rejects a fixed array with length_is, first_is or last_is: the generator
+// ignores the attribute (it writes all the elements, with no offset and length), which the
+// specifications do not say, and until that is settled the dynamic engine does not guess.
+func checkInlineVarying(f *desc.Field, at string) error {
+	a := f.Midl.Attrs
+	if a == nil || (len(a.LengthIs) == 0 && len(a.FirstIs) == 0 && len(a.LastIs) == 0) {
+		return nil
+	}
+	if c := f.Cursor(); c.Is(midl.TypeArray) && c.Array().IsFixed() {
+		return &UnsupportedError{What: "a varying array that is not conformant, or a fixed string (the generator is inconsistent for them)", Where: at}
+	}
+	return nil
 }
 
 // describeUnion describes a union type: the cases and, for an encapsulated union, the discriminant.
@@ -203,6 +221,9 @@ func (b *Builder) describeNode(c *desc.Cursor, site desc.Site, at string, names 
 		arr, dim := c.Array(), c.Dim()
 
 		switch {
+
+		case arr.IsFixed() && !dim.IsString && (!dim.LengthIs.IsEmpty() || !dim.FirstIs.IsEmpty() || !dim.LastIs.IsEmpty()):
+			return nil, &UnsupportedError{What: "a varying array that is not conformant, or a fixed string (the generator is inconsistent for them)", Where: at}
 
 		case arr.IsFixed() && !dim.IsString:
 			elem, err := b.describeNode(c.Next(), site, at, names)
@@ -378,6 +399,9 @@ func (b *Builder) describeMessage(m *desc.Message) (*ndrreflect.TypeDesc, error)
 			c = c.Next() // the pointer of a top-level [ref] parameter is not transmitted.
 		}
 
+		if err := checkInlineVarying(f, at); err != nil {
+			return nil, err
+		}
 		typ, err := b.describeNode(c, f.Site(), at, names)
 		if err != nil {
 			return nil, err
@@ -403,4 +427,33 @@ func (b *Builder) describeMessage(m *desc.Message) (*ndrreflect.TypeDesc, error)
 		}
 	}
 	return d, nil
+}
+
+func toExpr(v any) (expr.Expr, bool) {
+	switch x := v.(type) {
+	case nil:
+		return expr.Int64(0), true
+	case *any:
+		if x == nil {
+			return expr.Int64(0), true
+		}
+		return toExpr(*x)
+	case int8:
+		return expr.Int64(int64(x)), true
+	case int16:
+		return expr.Int64(int64(x)), true
+	case int32:
+		return expr.Int64(int64(x)), true
+	case int64:
+		return expr.Int64(x), true
+	case uint8:
+		return expr.Int64(int64(x)), true
+	case uint16:
+		return expr.Int64(int64(x)), true
+	case uint32:
+		return expr.Int64(int64(x)), true
+	case uint64:
+		return expr.Int(new(big.Int).SetUint64(x)), true
+	}
+	return expr.Expr{}, false
 }

@@ -1,70 +1,42 @@
-# dyn: dynamic bindings
+# dyn: IDL at run time
 
-Speak an RPC interface from its IDL file at run time, without generated code, the way
-protoreflect and dynamicpb do for protobuf:
+`dyn` speaks RPC interfaces from raw IDL, without generated code. It is made of two layers:
 
-```
-desc.LoadIDL("svc.idl", midl.WithInclude(dir))   // descriptors of the file and its imports
-       |
-       v
-ndrcodec.NewBuilder(registry).Field(f)           // a codec of the values of a field
-       |
-       v
-ndr.Marshal(ndrcodec.Marshaler(codec, value))    // the bytes generated code would write
-```
+* **`go-msrpc/ndr/reflect`**, the runtime. `TypeDesc` describes a type on the wire as plain data;
+  `Struct` and `Union` are descriptor-backed values; `WriteValue` / `ReadValue` are the exported
+  engine; `OperationDesc` and `Call` (an `ndr.Operation`) are operations. It knows nothing of IDL.
+* **`dyn/ndrdesc`** (this nested module), the builder. `Builder.Describe` and
+  `Builder.DescribeOperation` turn what the registry of `desc` knows of an IDL type or operation
+  into `TypeDesc` / `OperationDesc`: alignment, trailing gap and pad (from `desc/ndr`), arrays and
+  their `size_is` / `length_is` expressions, pointer kinds, enumerations, unions and switches.
 
-* `desc` (in the module of the generator) describes what the IDL declares: files, interfaces,
-  operations, requests and responses as messages, named types, and for every field its resolved
-  type (`desc.Chain`) with the pointer semantics of its use site (`desc.Site`).
-* `dyn/ndrcodec` (a module of its own, because it drives the runtime of go-msrpc, which the
-  generator does not depend on) turns descriptors into codecs.
+## Values
 
-## ndrcodec
+A dynamic value is a Go primitive (`char` is `uint8`, `wchar_t` is `uint16`, an enumeration is the
+`uint16` / `uint32` it is written as), a `string`, a `*ndr/reflect.Struct` (members in the order of the
+wire, `Get` / `Set` / `Field` / `SetField` check the type), `[]any` for an array, a `*Union` (the
+discriminant and the value of the arm), and for a pointer the value of its referent, `nil` being the
+null pointer. A `map[string]any` form is to be built on top of that.
 
-Codecs are built from small generic combinators and are usable on their own for static types:
+## What is supported
 
-| combinator | codec of |
-|---|---|
-| `Prim[T]()` | a primitive, aligned to its size |
-| `FixedArray[T](n, elem)` | `[]T` of exactly n elements |
-| `Conformant[T](elem)` | `[]T` with the size word in front (the size is the length) |
-| `UTF16String(terminated)`, `CharString(terminated)` | a string, written by the runtime's helpers |
-| `Pointer[T](elem)` | `*T`, a unique pointer: the referent is written with the deferred data |
-| `StructOf(align, fields...)` | a `Struct` (`map[string]any`), aligned to the symbolic alignment of `desc/ndr` |
-| `Any(codec)` | the same codec for dynamic values (`Codec[any]`) |
+Primitives; fixed arrays; structs (nested, recursive); unique, `[ref]` and `[ptr]` pointers
+(full pointers alias on read); strings behind a pointer; conformant arrays and conformant varying
+arrays (`size_is`, `length_is`), behind a pointer or ending a struct; conformant structs; enumerations;
+unions (encapsulated or with `switch_is`); operations (request and response, `[ref]` parameters).
 
-The Builder adds what depends on the IDL: the size of an array is a `size_is` expression over the
-other members of the struct (an `env`, captured when a pointer's referent is queued, because the
-referent is written later in a context of its own), a pointer to a conformant array is there if the
-array is not nil *or* its size is not zero (as in generated code), and the size words of the array
-that ends a struct are hoisted in front of the outermost struct (`ndr.SizeInfo` in the context),
-before its alignment gap.
+Everything else is an `UnsupportedError` that says what and where, never a silent mis-marshal. Not
+yet: pipes, multi-dimensional arrays, `ms_union`, union arms of several members, COM
+(`ORPCTHIS` / `ORPCTHAT`), arrays of conformant arrays.
 
-`Unmarshal` takes a continuation (`set func(T)`) instead of a destination: a pointer's referent
-is read later, from the runtime's deferred data, and the unique pointers of the runtime never
-call a setter for it. The caller decides where a value lands, so it is stable until the data
-arrives.
+**Inline varying arrays and fixed strings are unsupported on purpose.** The generator is inconsistent
+for `[length_is(m)] long data[4]` (no offset and length words), `[string] char name[8]` (words written)
+and `[string] wchar_t name[4]` (no words): see the discussion in the commit history. They stay
+unsupported until the wire form is settled.
 
-Dynamic values: Go primitives (`char` is `uint8`, `wchar_t` is `uint16`), `Struct` for structs,
-`[]any` for arrays, `*any` for pointers (`nil` is the null pointer). The codec does not convert: an
-`int` where the IDL says `short` is an error that names the field.
+## How it is tested
 
-### What is supported
-
-Primitives, fixed arrays, structs (nested, with the alignment of the IDL), unique pointers; strings
-behind a pointer (`[string] wchar_t *`, `char *`); conformant arrays (`size_is`, one dimension), through
-a pointer or ending a struct, and conformant structs, nested or not.
-
-Anything else is an `UnsupportedError` that says what and where, never a silent mis-marshal:
-`[ref]` and `[ptr]` pointers, varying and conformant-varying arrays, fixed strings, multi-dimensional
-arrays, enumerations, unions, pipes, operations (requests and responses), COM.
-
-### How it is tested
-
-Differentially: `testdata/t1.idl` is compiled by the generator (core only, `--features none`)
-into `internal/gen`; each test marshals the same value with the generated type and with the
-dynamic codec, compares the bytes, reads them back both ways, and has generated code read what
-the dynamic codec wrote. A construct is supported when it passes this.
-
-The module is built against the sibling checkouts of go-msrpc and midl-gen-go (see `go.mod`)
-until they are released together. Regenerate the static types with `go generate`.
+The differential tests (`go test ./...` here) describe the same value twice, as a generated static type
+(`internal/gen`, from `testdata/*.idl` by `go generate`) and as a dynamic one, and compare the bytes both
+ways: the dynamic engine must write what generated code writes, and generated code must read it (and the
+reverse). Every construct has a case; the runtime has unit tests of its own in `go-msrpc/ndr/reflect`.

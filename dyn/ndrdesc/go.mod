@@ -1,4 +1,4 @@
-module github.com/oiweiwei/midl-gen-go/dyn/ndrcodec
+module github.com/oiweiwei/midl-gen-go/dyn/ndrdesc
 
 go 1.26.0
 

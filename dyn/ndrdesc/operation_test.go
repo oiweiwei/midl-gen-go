@@ -1,4 +1,4 @@
-package ndrcodec_test
+package ndrdesc_test
 
 import (
 	"bytes"
@@ -7,8 +7,8 @@ import (
 
 	"github.com/oiweiwei/go-msrpc/ndr"
 	ndrreflect "github.com/oiweiwei/go-msrpc/ndr/reflect"
-	"github.com/oiweiwei/midl-gen-go/dyn/ndrcodec"
-	t5 "github.com/oiweiwei/midl-gen-go/dyn/ndrcodec/internal/gen/t5/t5/v1"
+	"github.com/oiweiwei/midl-gen-go/dyn/ndrdesc"
+	t5 "github.com/oiweiwei/midl-gen-go/dyn/ndrdesc/internal/gen/t5/t5/v1"
 )
 
 // An operation: the request and the response messages of the dynamic call are written as the
@@ -24,7 +24,7 @@ func TestOperation(t *testing.T) {
 	if !ok {
 		t.Fatal("no operation Op")
 	}
-	d, err := ndrcodec.NewBuilder(reg).DescribeOperation(op)
+	d, err := ndrdesc.NewBuilder(reg).DescribeOperation(op)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -43,8 +43,8 @@ func TestOperation(t *testing.T) {
 			t.Fatal(err)
 		}
 
-		req := toValue(d.Request, ndrcodec.Struct{
-			"x": int32(1), "name": "hi", "l": ndrcodec.Struct{"v": int32(2)},
+		req := toValue(d.Request, Struct{
+			"x": int32(1), "name": "hi", "l": Struct{"v": int32(2)},
 			"n": int32(0), "data": []any{int32(5), int32(6)}, // n is prepared from the length
 		}).(*ndrreflect.Struct)
 		got, err := ndr.Marshal(req)
@@ -81,8 +81,8 @@ func TestOperation(t *testing.T) {
 			t.Fatal(err)
 		}
 
-		resp := toValue(d.Response, ndrcodec.Struct{
-			"y": int32(3), "l": ndrcodec.Struct{"v": int32(4)}, "out": ptr(ndrcodec.Struct{"v": int32(5)}), "Return": int32(9),
+		resp := toValue(d.Response, Struct{
+			"y": int32(3), "l": Struct{"v": int32(4)}, "out": ptr(Struct{"v": int32(5)}), "Return": int32(9),
 		}).(*ndrreflect.Struct)
 		got, err := ndr.Marshal(resp)
 		if err != nil {

@@ -1,4 +1,4 @@
-package ndrcodec_test
+package ndrdesc_test
 
 import (
 	"bytes"
@@ -8,14 +8,14 @@ import (
 
 	"github.com/oiweiwei/go-msrpc/ndr"
 	ndrreflect "github.com/oiweiwei/go-msrpc/ndr/reflect"
-	"github.com/oiweiwei/midl-gen-go/dyn/ndrcodec"
+	"github.com/oiweiwei/midl-gen-go/dyn/ndrdesc"
 )
 
 // toStruct converts the map-shaped dynamic value of the cases to ndr/reflect values.
 func toValue(t *ndrreflect.TypeDesc, v any) any {
 	switch t.Kind {
 	case ndrreflect.KindStruct:
-		m, _ := v.(ndrcodec.Struct)
+		m, _ := v.(Struct)
 		s := ndrreflect.NewStruct(t)
 		for k, x := range m {
 			i := t.FieldIndex(k)
@@ -59,9 +59,9 @@ func TestDifferentialReflect(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			reg := registry(t, tc.idl)
 			typ, _ := reg.FindType(tc.idlType)
-			d, err := ndrcodec.NewBuilder(reg).Describe(typ)
+			d, err := ndrdesc.NewBuilder(reg).Describe(typ)
 			if err != nil {
-				var ue *ndrcodec.UnsupportedError
+				var ue *ndrdesc.UnsupportedError
 				if asUnsupported(err, &ue) {
 					t.Skip(err)
 				}
@@ -107,7 +107,7 @@ func TestDifferentialReflect(t *testing.T) {
 	}
 }
 
-func asUnsupported(err error, target **ndrcodec.UnsupportedError) bool {
+func asUnsupported(err error, target **ndrdesc.UnsupportedError) bool {
 	return errors.As(err, target)
 }
 
@@ -118,3 +118,6 @@ func mustInt64(v any) int64 {
 	}
 	return n
 }
+
+// Struct is the dynamic value of a struct in the tables of the tests: the members by name.
+type Struct = map[string]any

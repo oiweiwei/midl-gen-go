@@ -1,8 +1,0 @@
-[uuid(aaaaaaaa-0000-0000-0000-000000000002), version(1.0)]
-interface unsupported
-{
-    typedef struct { long n; long m; [size_is(n), length_is(m)] long *d; } VARY;
-    typedef [switch_type(long)] union { [case(1)] long a; [default] ; } UN;
-    typedef struct { [ref] long *r; } REF;
-    typedef struct { [string] char name[8]; } FIXSTR;
-}
