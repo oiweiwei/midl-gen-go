@@ -308,7 +308,7 @@ func (p *TypeGenerator) GenFieldUnmarshalNDR(ctx *emit.Env, field *midl.Field, s
 			}
 		}
 
-		if isVarying && !p.IsNotLastFixedArray(ctx, scopes, field) {
+		if isVarying && !p.IsPlainFixedArray(ctx, scopes, field) {
 
 			if !isConformant {
 				// initialize sizeInfo.
@@ -370,7 +370,7 @@ func (p *TypeGenerator) GenFieldUnmarshalNDR(ctx *emit.Env, field *midl.Field, s
 			break
 		}
 
-		if scopes.Array().IsFixed() && (!scopes.Dim().IsString || p.IsNotLastFixedArray(ctx, scopes, field)) {
+		if scopes.Array().IsFixed() && (!scopes.Dim().IsString || p.IsPlainFixedArray(ctx, scopes, field)) {
 			p.P(name, "=", p.B("make", decl, scopes.Array().Size()))
 		} else {
 			szVar := p.IVar("sizeInfo", scopes.Dim().Dimension)

@@ -277,7 +277,7 @@ func (p *TypeGenerator) GenFieldMarshalNDR(ctx *emit.Env, field *midl.Field, sco
 		p.For(goprint.Tokens(idx, ":= range", name), func() {
 			// iterate over the array.
 			p.P(idx, ":=", idx)
-			if scopes.Array().IsFixed() && (!scopes.Dim().IsString || p.IsNotLastFixedArray(ctx, scopes, field)) {
+			if scopes.Array().IsFixed() && (!scopes.Dim().IsString || p.IsPlainFixedArray(ctx, scopes, field)) {
 				// break if index exceeds the fixed-array limit.
 				p.If(goprint.Tokens(p.B("uint64", idx), ">=", scopes.Array().Size()), func() {
 					p.P("break")
@@ -311,8 +311,13 @@ func (p *TypeGenerator) GenFieldMarshalNDR(ctx *emit.Env, field *midl.Field, sco
 	}
 }
 
-func (p *TypeGenerator) IsNotLastFixedArray(ctx *emit.Env, scopes *desc.Cursor, field *midl.Field) bool {
-	return !ndr.IsTopLevelArray(scopes) && scopes.Array().IsFixed() && p.Struct() != nil && len(p.Struct().Fields) > 0 && field.Position != p.Struct().LastField().Position
+// IsPlainFixedArray reports whether the array at the cursor is a fixed array that is written as its
+// elements, with no size information. A fixed [string] is not: it is a varying string, its offset
+// and actual count are written (C706: "Varying Strings"; the same in Samba's pidl) wherever the
+// member is in the struct. It used to be that the offset and the count were written only if the string
+// was the last member.
+func (p *TypeGenerator) IsPlainFixedArray(ctx *emit.Env, scopes *desc.Cursor, field *midl.Field) bool {
+	return !ndr.IsTopLevelArray(scopes) && scopes.Array().IsFixed() && !scopes.Dim().IsString
 }
 
 func (p *TypeGenerator) GenMarshalSizeInfo(ctx *emit.Env, field *midl.Field, scopes *desc.Cursor, index ...interface{}) bool {
@@ -323,7 +328,7 @@ func (p *TypeGenerator) GenMarshalSizeInfo(ctx *emit.Env, field *midl.Field, sco
 		name = p.O(p.IVar(p.GoFieldName(ctx, field), index...))
 	}
 
-	if p.IsNotLastFixedArray(ctx, scopes, field) {
+	if p.IsPlainFixedArray(ctx, scopes, field) {
 		return true
 	}
 

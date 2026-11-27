@@ -52,7 +52,7 @@ func (p *TypeGenerator) GenZeroArrayFieldMarhalNDR(ctx *emit.Env, field *midl.Fi
 
 	idx := p.Var("i", len(index)+1)
 
-	if scopes.Array().IsFixed() && (!scopes.Dim().IsString || p.IsNotLastFixedArray(ctx, scopes, field)) {
+	if scopes.Array().IsFixed() && (!scopes.Dim().IsString || p.IsPlainFixedArray(ctx, scopes, field)) {
 		p.For(goprint.Tokens(idx, ":=", p.Len(name), ";", p.B("uint64", idx), "<", scopes.Array().Size(), ";", idx, "++"), func() {
 			p.GenZeroFieldMarshalNDR(ctx, field, scopes.Next(), append(index, idx)...)
 		})
