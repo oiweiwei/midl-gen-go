@@ -338,6 +338,17 @@ func (o *Fixwstr) MarshalNDR(ctx context.Context, w ndr.Writer) error {
 	if err := w.WriteAlign(7); err != nil {
 		return err
 	}
+	sizeInfo := []uint64{
+		0,
+	}
+	dimLength1 := ndr.UTF16NLen(o.Name)
+	sizeInfo[0] = dimLength1
+	if err := w.WriteSize(0); err != nil {
+		return err
+	}
+	if err := w.WriteSize(dimLength1); err != nil {
+		return err
+	}
 	_Name_buf := utf16.Encode([]rune(o.Name))
 	if uint64(len(_Name_buf)) > 4-1 {
 		_Name_buf = _Name_buf[:4-1]
@@ -347,15 +358,10 @@ func (o *Fixwstr) MarshalNDR(ctx context.Context, w ndr.Writer) error {
 	}
 	for i1 := range _Name_buf {
 		i1 := i1
-		if uint64(i1) >= 4 {
+		if uint64(i1) >= sizeInfo[0] {
 			break
 		}
 		if err := w.WriteData(_Name_buf[i1]); err != nil {
-			return err
-		}
-	}
-	for i1 := len(_Name_buf); uint64(i1) < 4; i1++ {
-		if err := w.WriteData(uint16(0)); err != nil {
 			return err
 		}
 	}
@@ -371,8 +377,22 @@ func (o *Fixwstr) UnmarshalNDR(ctx context.Context, w ndr.Reader) error {
 	if err := w.ReadAlign(7); err != nil {
 		return err
 	}
+	sizeInfo := []uint64{
+		0,
+	}
+	for sz1 := range sizeInfo {
+		if err := w.ReadSize(&sizeInfo[sz1]); err != nil {
+			return err
+		}
+		if err := w.ReadSize(&sizeInfo[sz1]); err != nil {
+			return err
+		}
+	}
 	var _Name_buf []uint16
-	_Name_buf = make([]uint16, 4)
+	if sizeInfo[0] > uint64(w.Len()) /* sanity-check */ {
+		return fmt.Errorf("buffer overflow for size %d of array _Name_buf", sizeInfo[0])
+	}
+	_Name_buf = make([]uint16, sizeInfo[0])
 	for i1 := range _Name_buf {
 		i1 := i1
 		if err := w.ReadData(&_Name_buf[i1]); err != nil {

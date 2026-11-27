@@ -115,7 +115,7 @@ func checkInlineVarying(f *desc.Field, at string) error {
 		return nil
 	}
 	if c := f.Cursor(); c.Is(midl.TypeArray) && c.Array().IsFixed() {
-		return &UnsupportedError{What: "a varying array that is not conformant, or a fixed string (the generator is inconsistent for them)", Where: at}
+		return &UnsupportedError{What: "a fixed array with length_is, first_is or last_is (a varying array)", Where: at}
 	}
 	return nil
 }
@@ -223,7 +223,20 @@ func (b *Builder) describeNode(c *desc.Cursor, site desc.Site, at string, names 
 		switch {
 
 		case arr.IsFixed() && !dim.IsString && (!dim.LengthIs.IsEmpty() || !dim.FirstIs.IsEmpty() || !dim.LastIs.IsEmpty()):
-			return nil, &UnsupportedError{What: "a varying array that is not conformant, or a fixed string (the generator is inconsistent for them)", Where: at}
+			return nil, &UnsupportedError{What: "a fixed array with length_is, first_is or last_is (a varying array)", Where: at}
+
+		case arr.IsFixed() && dim.IsString:
+			// a fixed array of characters that is a [string]: a varying string.
+			if !dim.IsNullTerminated || !dim.LengthIs.IsEmpty() || !dim.Size().Empty() || arr.Size() < 1 {
+				return nil, &UnsupportedError{What: "a fixed string of this form", Where: at}
+			}
+			switch c.Next().Kind() {
+			case midl.TypeWChar, midl.TypeUint16, midl.TypeInt16:
+				return &ndrreflect.TypeDesc{Kind: ndrreflect.KindString, CharSize: 2, Terminated: true, StrLen: int(arr.Size())}, nil
+			case midl.TypeChar, midl.TypeUChar, midl.TypeUint8:
+				return &ndrreflect.TypeDesc{Kind: ndrreflect.KindString, CharSize: 1, Terminated: true, StrLen: int(arr.Size())}, nil
+			}
+			return nil, &UnsupportedError{What: "a string of " + c.Next().Kind().String(), Where: at}
 
 		case arr.IsFixed() && !dim.IsString:
 			elem, err := b.describeNode(c.Next(), site, at, names)
@@ -275,7 +288,7 @@ func (b *Builder) describeNode(c *desc.Cursor, site desc.Site, at string, names 
 			return &ndrreflect.TypeDesc{Kind: ndrreflect.KindArray, Elem: elem, Size: boundOf(size)}, nil
 		}
 
-		return nil, &UnsupportedError{What: "a varying array that is not conformant, or a fixed string (the generator is inconsistent for them)", Where: at}
+		return nil, &UnsupportedError{What: "a fixed array with length_is, first_is or last_is (a varying array)", Where: at}
 
 	case c.Is(midl.TypeStruct):
 		t := b.reg.TypeOf(c.Type())

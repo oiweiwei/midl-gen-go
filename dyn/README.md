@@ -26,7 +26,7 @@ JSON goes on the wire and back.
 ## What is supported
 
 Primitives; fixed arrays; structs (nested, recursive); unique, `[ref]` and `[ptr]` pointers
-(full pointers alias on read); strings behind a pointer; conformant arrays and conformant varying
+(full pointers alias on read); strings behind a pointer, and fixed `[string]` arrays; conformant arrays and conformant varying
 arrays (`size_is`, `length_is`), behind a pointer or ending a struct; conformant structs; enumerations;
 unions (encapsulated or with `switch_is`); operations (request and response, `[ref]` parameters); COM
 operations (the registry adds the `ORPCTHIS` / `ORPCTHAT` parameters, which are ordinary structs, extension
@@ -36,10 +36,13 @@ Everything else is an `UnsupportedError` that says what and where, never a silen
 yet: pipes, multi-dimensional arrays, `ms_union`, union arms of several members, arrays of
 conformant arrays.
 
-**Inline varying arrays and fixed strings are unsupported on purpose.** The generator is inconsistent
-for `[length_is(m)] long data[4]` (no offset and length words), `[string] char name[8]` (words written)
-and `[string] wchar_t name[4]` (no words): see the discussion in the commit history. They stay
-unsupported until the wire form is settled.
+Fixed `[string]` arrays are supported: a varying string (offset, count with the terminator, the
+characters), wherever the array is in the struct (C706 "Varying Strings"; the same in Samba's pidl).
+
+**A fixed array with `length_is` / `first_is` / `last_is` is unsupported for now.** MIDL's documentation calls it a
+varying array and allows it anywhere in a struct, so its offset and count would be written inline before
+the elements; the generator (like Samba's pidl) ignores the attribute and writes all the elements. The
+generator is the reference of the differential tests, so the dynamic engine waits for it to be settled.
 
 ## How it is tested
 

@@ -158,6 +158,17 @@ func cases() []diffCase {
 			Struct{"kind": int32(9), "u": dunion{int32(9), nil}, "tail": int32(5)}, nil},
 		{"encapsulated union", "t4.idl", "WITHENCU", &t4.Withencu{E: &t4.Encu{K: 2, Value: &t4.Encu_B{B: 6}}}, func() staticType { return &t4.Withencu{} },
 			Struct{"e": dunion{int32(2), int16(6)}}, nil},
+
+		// a fixed [string] is a varying string: offset, count with the terminator, the characters, where
+		// ever it is in the struct (the wide one is not the last member, and used to be written as a plain array).
+		{"fixed narrow string", "t3.idl", "FIXSTR", &t3.Fixstr{Id: 1, Name: "abc"}, func() staticType { return &t3.Fixstr{} },
+			Struct{"id": int32(1), "name": "abc"}, nil},
+		{"fixed wide string, not last", "t3.idl", "FIXWSTR", &t3.Fixwstr{Name: "h\u00e9", S: 7}, func() staticType { return &t3.Fixwstr{} },
+			Struct{"name": "h\u00e9", "s": int16(7)}, nil},
+		{"fixed string, empty", "t3.idl", "FIXWSTR", &t3.Fixwstr{S: 7}, func() staticType { return &t3.Fixwstr{} },
+			Struct{"name": "", "s": int16(7)}, nil},
+		{"fixed string, the longest that fits", "t3.idl", "FIXSTR", &t3.Fixstr{Id: 1, Name: "abcdefg"}, func() staticType { return &t3.Fixstr{} },
+			Struct{"id": int32(1), "name": "abcdefg"}, nil},
 	}
 }
 
@@ -180,8 +191,8 @@ func TestUnsupportedIsReported(t *testing.T) {
 	reg := registry(t, "t3.idl")
 	b := ndrdesc.NewBuilder(reg)
 
-	// the generator is inconsistent for them, see the README.
-	for _, name := range []string{"VARYFIX", "FIXSTR", "FIXWSTR"} {
+	// a fixed array with length_is is a varying array; not done yet, see the README.
+	for _, name := range []string{"VARYFIX"} {
 		typ, ok := reg.FindType(name)
 		if !ok {
 			t.Fatalf("no type %s", name)
@@ -192,7 +203,7 @@ func TestUnsupportedIsReported(t *testing.T) {
 			t.Errorf("%s: want an UnsupportedError, got %v", name, err)
 			continue
 		}
-		if !strings.Contains(ue.What, "not conformant, or a fixed string") || ue.Where == "" {
+		if !strings.Contains(ue.What, "a fixed array with length_is") || ue.Where == "" {
 			t.Errorf("%s: %+v", name, ue)
 		}
 	}
