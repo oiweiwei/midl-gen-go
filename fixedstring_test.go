@@ -11,7 +11,7 @@ import (
 	"github.com/oiweiwei/midl-gen-go/midl"
 )
 
-// A fixed [string] is a varying string (C706, Varying Strings): its offset and count are written
+// A fixed [string] and a fixed array with length_is are varying: a varying string / array (C706, Varying Strings): its offset and count are written
 // wherever the array is in the struct; they used to be written only if it was the last member.
 func TestFixedStringWritesItsSizeWordsAnywhere(t *testing.T) {
 
@@ -20,6 +20,7 @@ func TestFixedStringWritesItsSizeWordsAnywhere(t *testing.T) {
 interface fs
 {
     typedef struct { [string] wchar_t first[4]; short s; [string] char last[8]; } FS;
+    typedef struct { long m; [length_is(m)] long data[4]; long tail; } FV;
     void Ping([in] handle_t h, [in] long x);
 }
 `
@@ -38,7 +39,12 @@ interface fs
 	for _, f := range files {
 		src.Write(f.Content)
 	}
-	for _, want := range []string{"dimLength1 := ndr.UTF16NLen(o.First)", "dimLength1 := ndr.CharNLen(o.Last)"} {
+	for _, want := range []string{
+		"dimLength1 := ndr.UTF16NLen(o.First)",
+		"dimLength1 := ndr.CharNLen(o.Last)",
+		// a fixed array with length_is is varying: the length is cut at the size, offset and length are written.
+		"dimLength1 := uint64(o.M)\n\tif dimLength1 > 4 {",
+	} {
 		if !strings.Contains(src.String(), want) {
 			t.Errorf("missing %q:\n%s", want, src.String())
 		}

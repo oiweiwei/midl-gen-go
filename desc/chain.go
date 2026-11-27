@@ -97,7 +97,14 @@ dim_loop:
 			case node.Is(midl.TypeArray):
 
 				if node.Array.IsFixed() {
-					continue
+					// size_is does not apply to a fixed dimension, length_is does: the array is a
+					// varying array (MIDL: "nonconformant varying arrays can occur anywhere in a structure").
+					d := dims[len(dims)-dimCount]
+					if d.LengthIs.IsEmpty() {
+						continue
+					}
+					node.Dim = midl.Dim{LengthIs: d.LengthIs, Dimension: d.Dimension}
+					break
 				}
 				node.Dim = dims[len(dims)-dimCount]
 

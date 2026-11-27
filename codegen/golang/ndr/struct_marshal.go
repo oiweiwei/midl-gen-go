@@ -277,7 +277,7 @@ func (p *TypeGenerator) GenFieldMarshalNDR(ctx *emit.Env, field *midl.Field, sco
 		p.For(goprint.Tokens(idx, ":= range", name), func() {
 			// iterate over the array.
 			p.P(idx, ":=", idx)
-			if scopes.Array().IsFixed() && (!scopes.Dim().IsString || p.IsPlainFixedArray(ctx, scopes, field)) {
+			if p.IsFixedLayout(scopes) {
 				// break if index exceeds the fixed-array limit.
 				p.If(goprint.Tokens(p.B("uint64", idx), ">=", scopes.Array().Size()), func() {
 					p.P("break")
@@ -317,7 +317,13 @@ func (p *TypeGenerator) GenFieldMarshalNDR(ctx *emit.Env, field *midl.Field, sco
 // member is in the struct. It used to be that the offset and the count were written only if the string
 // was the last member.
 func (p *TypeGenerator) IsPlainFixedArray(ctx *emit.Env, scopes *desc.Cursor, field *midl.Field) bool {
-	return !ndr.IsTopLevelArray(scopes) && scopes.Array().IsFixed() && !scopes.Dim().IsString
+	return !ndr.IsTopLevelArray(scopes) && p.IsFixedLayout(scopes)
+}
+
+// IsFixedLayout reports whether the array at the cursor is laid out as its fixed number of elements:
+// it is not a string (a varying string) and has no length_is (a varying array).
+func (p *TypeGenerator) IsFixedLayout(scopes *desc.Cursor) bool {
+	return scopes.Array().IsFixed() && !scopes.Dim().IsString && scopes.Dim().LengthIs.IsEmpty()
 }
 
 func (p *TypeGenerator) GenMarshalSizeInfo(ctx *emit.Env, field *midl.Field, scopes *desc.Cursor, index ...interface{}) bool {
@@ -397,6 +403,12 @@ func (p *TypeGenerator) GenMarshalSizeInfo(ctx *emit.Env, field *midl.Field, sco
 		for scopes, i := scopes, len(index); scopes.IsNotFixedArray(); scopes, i = scopes.Next(), i+1 {
 			dim := p.GenArraySizeVar(ctx, field, i, scopes, "Length", scopes.Dim().LengthIs)
 			if !isConformant {
+				if scopes.Array().IsFixed() && !scopes.Dim().IsString {
+					// a fixed array holds no more than its size.
+					p.If(goprint.Tokens(dim, ">", scopes.Array().Size()), func() {
+						p.P(dim, "=", p.B("uint64", scopes.Array().Size()))
+					})
+				}
 				p.P(p.IVar("sizeInfo", scopes.Dim().Dimension), "=", dim)
 			} else {
 				p.IfElse(goprint.Tokens(dim, ">", p.IVar("sizeInfo", scopes.Dim().Dimension)), func() {

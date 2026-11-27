@@ -143,9 +143,9 @@ func (i *Cursor) IsBool() bool {
 }
 
 // IsNotFixedArray reports whether the cursor is at an array whose length is
-// only known at run time (conformant, or a string).
+// only known at run time (conformant, a string, or a fixed array with length_is).
 func (i *Cursor) IsNotFixedArray() bool {
-	return i != nil && i.Array() != nil && (!i.Array().IsFixed() || i.Dim().IsString)
+	return i != nil && i.Array() != nil && (!i.Array().IsFixed() || i.Dim().IsString || !i.Dim().LengthIs.IsEmpty())
 }
 
 // Dim returns the dimension of the array at the cursor.

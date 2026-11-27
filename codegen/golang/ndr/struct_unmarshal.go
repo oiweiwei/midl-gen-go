@@ -370,7 +370,7 @@ func (p *TypeGenerator) GenFieldUnmarshalNDR(ctx *emit.Env, field *midl.Field, s
 			break
 		}
 
-		if scopes.Array().IsFixed() && (!scopes.Dim().IsString || p.IsPlainFixedArray(ctx, scopes, field)) {
+		if p.IsFixedLayout(scopes) {
 			p.P(name, "=", p.B("make", decl, scopes.Array().Size()))
 		} else {
 			szVar := p.IVar("sizeInfo", scopes.Dim().Dimension)
