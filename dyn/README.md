@@ -34,15 +34,16 @@ arrays with expression-valued `size_is` included; needs `dcom.idl`).
 
 Everything else is an `UnsupportedError` that says what and where, never a silent mis-marshal. Not
 yet: pipes, multi-dimensional arrays, `ms_union`, union arms of several members, arrays of
-conformant arrays.
+conformant arrays, `first_is` / `last_is`.
 
 Fixed `[string]` arrays are supported: a varying string (offset, count with the terminator, the
 characters), wherever the array is in the struct (C706 "Varying Strings"; the same in Samba's pidl).
 
-**A fixed array with `length_is` / `first_is` / `last_is` is unsupported for now.** MIDL's documentation calls it a
-varying array and allows it anywhere in a struct, so its offset and count would be written inline before
-the elements; the generator (like Samba's pidl) ignores the attribute and writes all the elements. The
-generator is the reference of the differential tests, so the dynamic engine waits for it to be settled.
+A fixed array with `length_is` is a varying array (offset, count, then that many elements, the count cut at
+the size), wherever it is in the struct. This is what Microsoft's MIDL does (its type format string for
+such a member is `FC_SMVARRAY`, a varying array correlated to the length member, and `FC_WSTRING` /
+`FC_CSTRING` for a fixed `[string]`), what C706 describes, and what the generator does since the change that
+made it so. `first_is` / `last_is` on a fixed array are not done, in the generator either.
 
 ## How it is tested
 

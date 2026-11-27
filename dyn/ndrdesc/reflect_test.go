@@ -2,7 +2,6 @@ package ndrdesc_test
 
 import (
 	"bytes"
-	"errors"
 	"reflect"
 	"testing"
 
@@ -61,11 +60,7 @@ func TestDifferentialReflect(t *testing.T) {
 			typ, _ := reg.FindType(tc.idlType)
 			d, err := ndrdesc.NewBuilder(reg).Describe(typ)
 			if err != nil {
-				var ue *ndrdesc.UnsupportedError
-				if asUnsupported(err, &ue) {
-					t.Skip(err)
-				}
-				t.Fatal(err)
+				t.Fatal(err) // every case of the table is supported: nothing is skipped
 			}
 			if err := d.Validate(); err != nil {
 				t.Fatal(err)
@@ -105,10 +100,6 @@ func TestDifferentialReflect(t *testing.T) {
 			}
 		})
 	}
-}
-
-func asUnsupported(err error, target **ndrdesc.UnsupportedError) bool {
-	return errors.As(err, target)
 }
 
 func mustInt64(v any) int64 {

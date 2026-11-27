@@ -7,5 +7,7 @@ interface t3
     typedef struct { [string] wchar_t name[4]; short s; } FIXWSTR;
     typedef struct { long n; long m; [size_is(n), length_is(m)] long data[]; } CONFVARY;
 
+    typedef struct { long f; [first_is(f)] long data[4]; } FIRSTFIX;
+
     void Ping([in] handle_t h, [in] long x);
 }

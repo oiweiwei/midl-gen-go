@@ -175,6 +175,9 @@ func (o *Varyfix) xxx_PreparePayload(ctx context.Context) error {
 	if err := ndr.BeforePreparePayload(ctx, o); err != nil {
 		return err
 	}
+	if o.Data != nil && o.M == 0 {
+		o.M = int32(len(o.Data))
+	}
 	if err := ndr.AfterPreparePayload(ctx, o); err != nil {
 		return err
 	}
@@ -184,22 +187,36 @@ func (o *Varyfix) MarshalNDR(ctx context.Context, w ndr.Writer) error {
 	if err := o.xxx_PreparePayload(ctx); err != nil {
 		return err
 	}
-	if err := w.WriteAlign(4); err != nil {
+	if err := w.WriteAlign(9); err != nil {
 		return err
 	}
 	if err := w.WriteData(o.M); err != nil {
 		return err
 	}
+	sizeInfo := []uint64{
+		0,
+	}
+	dimLength1 := uint64(o.M)
+	if dimLength1 > 4 {
+		dimLength1 = uint64(4)
+	}
+	sizeInfo[0] = dimLength1
+	if err := w.WriteSize(0); err != nil {
+		return err
+	}
+	if err := w.WriteSize(dimLength1); err != nil {
+		return err
+	}
 	for i1 := range o.Data {
 		i1 := i1
-		if uint64(i1) >= 4 {
+		if uint64(i1) >= sizeInfo[0] {
 			break
 		}
 		if err := w.WriteData(o.Data[i1]); err != nil {
 			return err
 		}
 	}
-	for i1 := len(o.Data); uint64(i1) < 4; i1++ {
+	for i1 := len(o.Data); uint64(i1) < sizeInfo[0]; i1++ {
 		if err := w.WriteData(int32(0)); err != nil {
 			return err
 		}
@@ -207,16 +224,33 @@ func (o *Varyfix) MarshalNDR(ctx context.Context, w ndr.Writer) error {
 	if err := w.WriteData(o.Tail); err != nil {
 		return err
 	}
+	if err := w.WriteTrailingGap(9); err != nil {
+		return err
+	}
 	return nil
 }
 func (o *Varyfix) UnmarshalNDR(ctx context.Context, w ndr.Reader) error {
-	if err := w.ReadAlign(4); err != nil {
+	if err := w.ReadAlign(9); err != nil {
 		return err
 	}
 	if err := w.ReadData(&o.M); err != nil {
 		return err
 	}
-	o.Data = make([]int32, 4)
+	sizeInfo := []uint64{
+		0,
+	}
+	for sz1 := range sizeInfo {
+		if err := w.ReadSize(&sizeInfo[sz1]); err != nil {
+			return err
+		}
+		if err := w.ReadSize(&sizeInfo[sz1]); err != nil {
+			return err
+		}
+	}
+	if sizeInfo[0] > uint64(w.Len()) /* sanity-check */ {
+		return fmt.Errorf("buffer overflow for size %d of array o.Data", sizeInfo[0])
+	}
+	o.Data = make([]int32, sizeInfo[0])
 	for i1 := range o.Data {
 		i1 := i1
 		if err := w.ReadData(&o.Data[i1]); err != nil {
@@ -224,6 +258,9 @@ func (o *Varyfix) UnmarshalNDR(ctx context.Context, w ndr.Reader) error {
 		}
 	}
 	if err := w.ReadData(&o.Tail); err != nil {
+		return err
+	}
+	if err := w.ReadTrailingGap(9); err != nil {
 		return err
 	}
 	return nil
@@ -530,6 +567,64 @@ func (o *Confvary) UnmarshalNDR(ctx context.Context, w ndr.Reader) error {
 		return fmt.Errorf("buffer overflow for size %d of array o.Data", sizeInfo[0])
 	}
 	o.Data = make([]int32, sizeInfo[0])
+	for i1 := range o.Data {
+		i1 := i1
+		if err := w.ReadData(&o.Data[i1]); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// Firstfix structure represents FIRSTFIX RPC structure.
+type Firstfix struct {
+	F    int32   `idl:"name:f" json:"f"`
+	Data []int32 `idl:"name:data;first_is:(f)" json:"data"`
+}
+
+func (o *Firstfix) xxx_PreparePayload(ctx context.Context) error {
+	if err := ndr.BeforePreparePayload(ctx, o); err != nil {
+		return err
+	}
+	if err := ndr.AfterPreparePayload(ctx, o); err != nil {
+		return err
+	}
+	return nil
+}
+func (o *Firstfix) MarshalNDR(ctx context.Context, w ndr.Writer) error {
+	if err := o.xxx_PreparePayload(ctx); err != nil {
+		return err
+	}
+	if err := w.WriteAlign(4); err != nil {
+		return err
+	}
+	if err := w.WriteData(o.F); err != nil {
+		return err
+	}
+	for i1 := range o.Data {
+		i1 := i1
+		if uint64(i1) >= 4 {
+			break
+		}
+		if err := w.WriteData(o.Data[i1]); err != nil {
+			return err
+		}
+	}
+	for i1 := len(o.Data); uint64(i1) < 4; i1++ {
+		if err := w.WriteData(int32(0)); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+func (o *Firstfix) UnmarshalNDR(ctx context.Context, w ndr.Reader) error {
+	if err := w.ReadAlign(4); err != nil {
+		return err
+	}
+	if err := w.ReadData(&o.F); err != nil {
+		return err
+	}
+	o.Data = make([]int32, 4)
 	for i1 := range o.Data {
 		i1 := i1
 		if err := w.ReadData(&o.Data[i1]); err != nil {

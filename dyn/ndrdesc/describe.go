@@ -106,16 +106,15 @@ func (b *Builder) describeType(t *desc.Type, at string) (*ndrreflect.TypeDesc, e
 	return d, nil
 }
 
-// checkInlineVarying rejects a fixed array with length_is, first_is or last_is: the generator
-// ignores the attribute (it writes all the elements, with no offset and length), which the
-// specifications do not say, and until that is settled the dynamic engine does not guess.
+// checkInlineVarying rejects a fixed array with first_is or last_is: neither the generator nor the
+// engine does them (length_is is a varying array, and is done).
 func checkInlineVarying(f *desc.Field, at string) error {
 	a := f.Midl.Attrs
-	if a == nil || (len(a.LengthIs) == 0 && len(a.FirstIs) == 0 && len(a.LastIs) == 0) {
+	if a == nil || (len(a.FirstIs) == 0 && len(a.LastIs) == 0) {
 		return nil
 	}
 	if c := f.Cursor(); c.Is(midl.TypeArray) && c.Array().IsFixed() {
-		return &UnsupportedError{What: "a fixed array with length_is, first_is or last_is (a varying array)", Where: at}
+		return &UnsupportedError{What: "a fixed array with first_is or last_is", Where: at}
 	}
 	return nil
 }
@@ -222,8 +221,18 @@ func (b *Builder) describeNode(c *desc.Cursor, site desc.Site, at string, names 
 
 		switch {
 
-		case arr.IsFixed() && !dim.IsString && (!dim.LengthIs.IsEmpty() || !dim.FirstIs.IsEmpty() || !dim.LastIs.IsEmpty()):
-			return nil, &UnsupportedError{What: "a fixed array with length_is, first_is or last_is (a varying array)", Where: at}
+		case arr.IsFixed() && !dim.IsString && !dim.LengthIs.IsEmpty():
+			// a fixed array with length_is is a varying array.
+			for _, id := range dim.LengthIs.Idents() {
+				if !names[id] {
+					return nil, &UnsupportedError{What: "a length that refers to " + id + ", which is not a member", Where: at}
+				}
+			}
+			elem, err := b.describeNode(c.Next(), site, at, names)
+			if err != nil {
+				return nil, err
+			}
+			return &ndrreflect.TypeDesc{Kind: ndrreflect.KindArray, Len: int(arr.Size()), Elem: elem, Length: boundOf(dim.LengthIs)}, nil
 
 		case arr.IsFixed() && dim.IsString:
 			// a fixed array of characters that is a [string]: a varying string.
@@ -288,7 +297,7 @@ func (b *Builder) describeNode(c *desc.Cursor, site desc.Site, at string, names 
 			return &ndrreflect.TypeDesc{Kind: ndrreflect.KindArray, Elem: elem, Size: boundOf(size)}, nil
 		}
 
-		return nil, &UnsupportedError{What: "a fixed array with length_is, first_is or last_is (a varying array)", Where: at}
+		return nil, &UnsupportedError{What: "an array of this form (varying, not conformant, with first_is or last_is, or a string)", Where: at}
 
 	case c.Is(midl.TypeStruct):
 		t := b.reg.TypeOf(c.Type())

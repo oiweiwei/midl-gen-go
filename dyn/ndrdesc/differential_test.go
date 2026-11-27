@@ -169,6 +169,20 @@ func cases() []diffCase {
 			Struct{"name": "", "s": int16(7)}, nil},
 		{"fixed string, the longest that fits", "t3.idl", "FIXSTR", &t3.Fixstr{Id: 1, Name: "abcdefg"}, func() staticType { return &t3.Fixstr{} },
 			Struct{"id": int32(1), "name": "abcdefg"}, nil},
+
+		// a fixed array with length_is is a varying array: offset and count in front of the elements that are
+		// sent, in place, wherever it is in the struct.
+		{"fixed varying array", "t3.idl", "VARYFIX", &t3.Varyfix{M: 2, Data: []int32{7, 8, 9}, Tail: 5}, func() staticType { return &t3.Varyfix{} },
+			Struct{"m": int32(2), "data": []any{int32(7), int32(8), int32(9)}, "tail": int32(5)},
+			Struct{"m": int32(2), "data": []any{int32(7), int32(8)}, "tail": int32(5)}},
+		{"fixed varying array, prepared", "t3.idl", "VARYFIX", &t3.Varyfix{Data: []int32{7, 8, 9}, Tail: 5}, func() staticType { return &t3.Varyfix{} },
+			Struct{"m": int32(0), "data": []any{int32(7), int32(8), int32(9)}, "tail": int32(5)},
+			Struct{"m": int32(3), "data": []any{int32(7), int32(8), int32(9)}, "tail": int32(5)}},
+		{"fixed varying array, length cut at the size", "t3.idl", "VARYFIX", &t3.Varyfix{M: 9, Data: []int32{1, 2, 3, 4}, Tail: 5}, func() staticType { return &t3.Varyfix{} },
+			Struct{"m": int32(9), "data": []any{int32(1), int32(2), int32(3), int32(4)}, "tail": int32(5)}, nil},
+		{"fixed varying array, empty", "t3.idl", "VARYFIX", &t3.Varyfix{Tail: 5}, func() staticType { return &t3.Varyfix{} },
+			Struct{"m": int32(0), "data": []any(nil), "tail": int32(5)},
+			Struct{"m": int32(0), "data": []any{}, "tail": int32(5)}},
 	}
 }
 
@@ -191,8 +205,8 @@ func TestUnsupportedIsReported(t *testing.T) {
 	reg := registry(t, "t3.idl")
 	b := ndrdesc.NewBuilder(reg)
 
-	// a fixed array with length_is is a varying array; not done yet, see the README.
-	for _, name := range []string{"VARYFIX"} {
+	// first_is and last_is on a fixed array are not done, in generated code either.
+	for _, name := range []string{"FIRSTFIX"} {
 		typ, ok := reg.FindType(name)
 		if !ok {
 			t.Fatalf("no type %s", name)
@@ -203,7 +217,7 @@ func TestUnsupportedIsReported(t *testing.T) {
 			t.Errorf("%s: want an UnsupportedError, got %v", name, err)
 			continue
 		}
-		if !strings.Contains(ue.What, "a fixed array with length_is") || ue.Where == "" {
+		if !strings.Contains(ue.What, "a fixed array with first_is or last_is") || ue.Where == "" {
 			t.Errorf("%s: %+v", name, ue)
 		}
 	}
