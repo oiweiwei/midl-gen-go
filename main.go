@@ -4,27 +4,35 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"log/slog"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
+	"text/tabwriter"
 
-	"github.com/oiweiwei/midl-gen-go/codegen/gen"
+	"github.com/oiweiwei/midl-gen-go/codegen/golang"
+	"github.com/oiweiwei/midl-gen-go/logx"
 	"github.com/oiweiwei/midl-gen-go/midl"
 	"github.com/oiweiwei/midl-gen-go/msdn/openspecs"
-	"github.com/rs/zerolog"
 	"github.com/spf13/cobra"
 )
 
-func applyIncludes(includes []string) {
-	if len(includes) == 0 {
-		return
+// newSession builds the IDL session from -I flags followed by MSIDLPATH entries.
+func newSession(includes []string, log *slog.Logger) *midl.Session {
+	if env := os.Getenv("MSIDLPATH"); env != "" {
+		includes = append(append([]string{}, includes...), strings.Split(env, ":")...)
 	}
-	existing := midl.GetPathVar()
-	parts := includes
-	if existing != "" {
-		parts = append(parts, strings.Split(existing, ":")...)
+	return midl.NewSession(midl.WithInclude(includes...), midl.WithLogger(log))
+}
+
+// newLogger returns a stderr logger; debug level if verbose.
+func newLogger(verbose bool) *slog.Logger {
+	level := slog.LevelWarn
+	if verbose {
+		level = slog.LevelDebug
 	}
-	midl.SetPathVar(strings.Join(parts, ":"))
+	return slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: level}))
 }
 
 func collectFiles(paths []string) ([]string, error) {
@@ -70,7 +78,9 @@ func newGenerateCmd() *cobra.Command {
 		msdnOpenspecsIndexer      string
 		msdnOpenspecsIndexerExtra string
 		verbose                   bool
+		emitTrace                 bool
 		noFormat                  bool
+		featuresSpec              string
 	)
 
 	cmd := &cobra.Command{
@@ -78,33 +88,41 @@ func newGenerateCmd() *cobra.Command {
 		Short: "Generate Go client stubs from IDL files",
 		Args:  cobra.MinimumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
-			applyIncludes(includes)
-			midl.RPCErrorVerbose = true
-			midl.Setup()
+			log := newLogger(verbose)
+			sess := newSession(includes, log)
 
 			files, err := collectFiles(args)
 			if err != nil {
 				return fmt.Errorf("collect files: %w", err)
 			}
 
+			ctx := context.Background()
+
+			features, err := golang.ParseFeatures(featuresSpec)
+			if err != nil {
+				return fmt.Errorf("--features: %w", err)
+			}
+
 			for _, fn := range files {
-
-				ctx := context.Background()
-
-				if verbose {
-					ctx = zerolog.New(os.Stdout).Level(zerolog.DebugLevel).WithContext(ctx)
-				}
-
-				p := &gen.Generator{
+				p, err := golang.New(golang.Options{
+					Session:              sess,
+					Log:                  log,
+					Features:             features,
 					ImportsPath:          pkg,
 					Format:               !noFormat,
-					Trace:                verbose,
-					Dir:                  output,
+					EmitTrace:            emitTrace,
 					MSDNCache:            msdnOpenspecsCache,
 					MSDNIndexerFile:      msdnOpenspecsIndexer,
 					MSDNIndexerExtraFile: msdnOpenspecsIndexerExtra,
+				})
+				if err != nil {
+					return fmt.Errorf("%s: %w", fn, err)
 				}
-				if err := p.Gen(ctx, fn); err != nil {
+				out, err := p.Gen(ctx, fn)
+				if err != nil {
+					return fmt.Errorf("%s: %w", fn, err)
+				}
+				if err := golang.WriteFiles(log, output, out); err != nil {
 					return fmt.Errorf("%s: %w", fn, err)
 				}
 			}
@@ -120,6 +138,10 @@ func newGenerateCmd() *cobra.Command {
 	cmd.Flags().StringVar(&msdnOpenspecsIndexer, "msdn-openspecs-indexer-file", "", "indexer file for MSDN documentation")
 	cmd.Flags().StringVar(&msdnOpenspecsIndexerExtra, "msdn-openspecs-indexer-extra-file", "", "extra indexer file for MSDN documentation; repeatable")
 	cmd.Flags().BoolVar(&verbose, "verbose", false, "enable verbose/trace output")
+	cmd.Flags().StringVar(&featuresSpec, "features", "all",
+		"what to generate besides the types and operations: a comma separated list of features, "+
+			"\"all\", \"none\" and \"-name\" to leave one out (see the features command)")
+	cmd.Flags().BoolVar(&emitTrace, "emit-trace", false, "add trace comments to the generated sources")
 	cmd.Flags().BoolVar(&noFormat, "no-format", false, "skip gofmt on generated files")
 
 	return cmd
@@ -133,10 +155,7 @@ func newDumpCmd() *cobra.Command {
 		Short: "Dump parsed IDL as JSON",
 		Args:  cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
-			applyIncludes(includes)
-			midl.Setup()
-
-			file, err := midl.NewFile(args[0], "").Load()
+			file, err := newSession(includes, newLogger(false)).Load(args[0])
 			if err != nil {
 				return err
 			}
@@ -153,6 +172,127 @@ func newDumpCmd() *cobra.Command {
 		"IDL search path entry; repeatable. Format: path or base=path (base is Go module path)")
 
 	return cmd
+}
+
+func newSymbolsCmd() *cobra.Command {
+	var (
+		includes []string
+		kinds    []string
+		match    string
+		explain  bool
+		asJSON   bool
+	)
+
+	cmd := &cobra.Command{
+		Use:   "symbols [flags] file.idl ...",
+		Short: "List the IDL names and the Go names they are given, and how",
+		Long: `List the names of IDL files (constants, types, fields, union arms, enumeration elements,
+interfaces, operations and parameters) with the Go name the generator gives each, the words
+the name consists of and the naming rules that fired.
+
+It uses the naming functions of the generator, so it shows what the generated code will have.
+The OWNER column is the key of the "override" section of the gonames rules: to rename one
+field of one struct, write
+
+    override:
+      OWNER:
+        IDL: [Words, Of, The, Name]
+
+Use --explain to see every step of the derivation of a name.`,
+		Args: cobra.MinimumNArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+
+			var re *regexp.Regexp
+			if match != "" {
+				var err error
+				if re, err = regexp.Compile(match); err != nil {
+					return fmt.Errorf("--match: %w", err)
+				}
+			}
+
+			want := map[string]bool{}
+			for _, k := range kinds {
+				want[k] = true
+			}
+
+			sess := newSession(includes, newLogger(false))
+
+			files, err := collectFiles(args)
+			if err != nil {
+				return fmt.Errorf("collect files: %w", err)
+			}
+
+			var symbols []golang.Symbol
+
+			for _, fn := range files {
+				f, err := sess.Load(fn)
+				if err != nil {
+					return fmt.Errorf("%s: %w", fn, err)
+				}
+				p, err := golang.New(golang.Options{Session: sess})
+				if err != nil {
+					return err
+				}
+				for _, sym := range p.Symbols(context.Background(), f) {
+					if len(want) > 0 && !want[sym.Kind] {
+						continue
+					}
+					if re != nil && !re.MatchString(sym.Owner+"."+sym.IDL) && !re.MatchString(sym.Go) {
+						continue
+					}
+					symbols = append(symbols, sym)
+				}
+			}
+
+			if asJSON {
+				enc := json.NewEncoder(os.Stdout)
+				enc.SetIndent("", "  ")
+				return enc.Encode(symbols)
+			}
+
+			w := tabwriter.NewWriter(os.Stdout, 0, 4, 2, ' ', 0)
+			fmt.Fprintln(w, "KIND\tOWNER\tIDL\tGO\tWORDS\tRULES")
+			for _, sym := range symbols {
+				fmt.Fprintf(w, "%s\t%s\t%s\t%s\t%s\t%s\n", sym.Kind, sym.Owner, sym.IDL, sym.Go,
+					strings.Join(sym.Trace.Words, " "), strings.Join(sym.Trace.Rules(), ","))
+				if explain {
+					if len(sym.Trace.Lexems) > 0 {
+						fmt.Fprintf(w, "\t\t\t  lexems\t%s\t\n", strings.Join(sym.Trace.Lexems, " "))
+					}
+					for _, step := range sym.Trace.Steps {
+						fmt.Fprintf(w, "\t\t\t  %s\t%s\t\n", step.Rule, step.Detail)
+					}
+				}
+			}
+			return w.Flush()
+		},
+	}
+
+	cmd.Flags().StringArrayVarP(&includes, "include", "I", nil,
+		"IDL search path entry; repeatable. Format: path or base=path (base is Go module path)")
+	cmd.Flags().StringSliceVar(&kinds, "kind", nil,
+		"only these kinds: const, type, field, arm, element, interface, operation, param")
+	cmd.Flags().StringVar(&match, "match", "", "only names whose OWNER.IDL or Go name matches the regular expression")
+	cmd.Flags().BoolVar(&explain, "explain", false, "show every step of the derivation of each name")
+	cmd.Flags().BoolVar(&asJSON, "json", false, "output JSON")
+
+	return cmd
+}
+
+func newFeaturesCmd() *cobra.Command {
+	return &cobra.Command{
+		Use:   "features",
+		Short: "List the features of the generator that can be switched on and off",
+		Args:  cobra.NoArgs,
+		Run: func(cmd *cobra.Command, args []string) {
+			w := tabwriter.NewWriter(os.Stdout, 0, 4, 2, ' ', 0)
+			fmt.Fprintln(w, "FEATURE\tREQUIRES\tDESCRIPTION")
+			for _, f := range golang.Features() {
+				fmt.Fprintf(w, "%s\t%s\t%s\n", f.Name(), strings.Join(f.Requires(), ","), f.Doc())
+			}
+			w.Flush()
+		},
+	}
 }
 
 func newMSDNCmd() *cobra.Command {
@@ -172,10 +312,8 @@ func newMSDNCmd() *cobra.Command {
 		RunE: func(cmd *cobra.Command, args []string) error {
 			protocolName, pageNames := args[0], args[1:]
 
-			ctx := context.Background()
-			if verbose {
-				ctx = zerolog.New(os.Stdout).Level(zerolog.DebugLevel).WithContext(ctx)
-			}
+			// page output goes to stdout, so logs go to stderr.
+			ctx := logx.With(context.Background(), newLogger(verbose))
 
 			indexer, err := openspecs.NewProtocolIndexerFromFile(msdnOpenspecsIndexer)
 			if err != nil {
@@ -248,7 +386,7 @@ func main() {
 		SilenceErrors: true,
 	}
 
-	root.AddCommand(newGenerateCmd(), newDumpCmd(), newMSDNCmd())
+	root.AddCommand(newGenerateCmd(), newDumpCmd(), newSymbolsCmd(), newFeaturesCmd(), newMSDNCmd())
 
 	if err := root.Execute(); err != nil {
 		fmt.Fprintln(os.Stderr, err)

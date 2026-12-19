@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/oiweiwei/midl-gen-go/codegen/gen"
+	"github.com/oiweiwei/midl-gen-go/codegen/golang"
 	"github.com/oiweiwei/midl-gen-go/midl"
 )
 
@@ -33,13 +33,19 @@ func TestFullPointerReads(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	applyIncludes([]string{dir})
-	midl.Setup()
+	sess := midl.NewSession(midl.WithInclude(dir))
 
 	out := t.TempDir()
 	for name, want := range pointerGolden {
-		p := &gen.Generator{ImportsPath: "x/", Format: false, Dir: out}
-		if err := p.Gen(context.Background(), filepath.Join(dir, name+".idl")); err != nil {
+		p, err := golang.New(golang.Options{Session: sess, ImportsPath: "x/"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		files, err := p.Gen(context.Background(), filepath.Join(dir, name+".idl"))
+		if err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+		if err := golang.WriteFiles(nil, out, files); err != nil {
 			t.Fatalf("%s: %v", name, err)
 		}
 		b, err := os.ReadFile(filepath.Join(out, name, name, "v1", "v1.go"))

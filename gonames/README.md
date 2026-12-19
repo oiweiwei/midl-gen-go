@@ -108,8 +108,11 @@ or `Length`).
 
 ```yaml
 rotate:
-  ob: Offset    # ObSize -> Size then append "Offset" -> SizeOffset
+  ob: Offset    # obSize -> Size then append "Offset" -> SizeOffset
 ```
+
+The key is compared to the first lexem as it is written, so `ob` matches the
+Hungarian-notation `obSize` but not `ObSize`.
 
 ### `trim.prefix` - drop the first token if it matches
 
@@ -126,9 +129,31 @@ trim:
 ```yaml
 trim:
   word:
-    - Ptr
+    - ptr
     - p
 ```
+
+The words are compared in lower case, so write them in lower case.
+
+### `acronyms` - words that are written in a fixed spelling
+
+A list of spellings. A word that equals one ignoring case becomes that spelling:
+
+```yaml
+acronyms:
+  - ACL        # token "acl"  -> "ACL"
+  - DWORD
+  - IKEv1      # token "ikev1" -> "IKEv1"
+```
+
+It is the short form of an `abbr` entry whose value is its own key in another case
+(`acl: ACL`); `abbr` entries take precedence. Use `abbr` when the word is replaced by a
+different word (`buf: Buffer`).
+
+Lexems are never joined automatically. Joining `I` and `Pv6` into `IPv6` would also change
+what the other rules see (a trimmed prefix `p` in `pIn` would be swallowed into the
+acronym `PIN`) and the words of the snake case name (`nt_owf_password` would become
+`ntowf_password`, a different JSON name). Use `lookBehind` for a join you want.
 
 ### `abbr` - expand or canonicalize a lowercased token
 
@@ -141,3 +166,38 @@ abbr:
   api: API
   attr: Attribute
 ```
+
+## Overriding one name
+
+The rules above are global. To rename one field of one struct (or one parameter of one
+operation, or one element of one enum) without touching anything else, use `override`:
+
+```yaml
+override:
+  SAMPR_USER_ALL_INFORMATION:     # the owner: the typedef name of the struct, union or enum
+    NtOwfPassword: [Nt, Hash]     #   member (IDL name): the words of the Go name -> NtHash
+  rpc__mgmt_inq_stats:            # an operation; its members are its parameters
+    count: [Max, Count]
+```
+
+* The **owner** is the name the type is declared with (the typedef name, or the tag if there
+  is none), or the operation name. The **member** is the IDL name of the field, union arm,
+  parameter or enumeration element.
+* The value is the list of words, as for `rename`; it wins over every other rule and applies to
+  that member only.
+* It changes the Go identifier everywhere the member is used (the declaration, the marshalling
+  code, the `size_is` expressions of other members). It does not change the `json` tag or the
+  `idl:"name:..."` tag: those follow the IDL name, so the wire formats stay as they were.
+* Per-IDL overrides are written under `gonames.idl` in `config.yaml`, as for the other rules.
+
+## Seeing how a name is derived
+
+```
+midl-gen-go symbols -I idl idl/epm.idl --kind field --match ept_entry
+midl-gen-go symbols -I idl idl/samr.idl --match 'NtOwfPassword$' --explain
+```
+
+lists every name of the file with the Go name the generator gives it, the words, and the rules
+that fired (`override`, `rename`, `trim.prefixAll`, `trim.suffix`, `lookBehind`, `split`,
+`rotate`, `trim.prefix`, `trim.word`, `abbr`, `acronym`, `reserved`, ...). The OWNER column is the
+key to use in `override`. `--explain` shows every step; `--json` gives the same for scripts.
