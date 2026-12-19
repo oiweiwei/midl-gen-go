@@ -24,7 +24,7 @@ func (p *TypeGenerator) GenStructUnmarshalNDR(ctx *emit.Env) {
 		p.GenDoAlignmentUnmarshalNDR(ctx, ndr.Alignment(p.Cursor))
 		// unmarshal fields.
 		for i, field := range p.Struct().Fields {
-			p.GenFieldUnmarshalNDR(ctx, field, desc.Of(field))
+			p.GenFieldScoped(ctx, field, func() { p.GenFieldUnmarshalNDR(ctx, field, desc.Of(field)) })
 			if i == trailingField {
 				if f := desc.Of(field); ndr.PlainAlignment(f) != ndr.PlainAlignment(p.Cursor) {
 					p.GenDoTrailingGapUnmarshalNDR(ctx, ndr.Alignment(p.Cursor))

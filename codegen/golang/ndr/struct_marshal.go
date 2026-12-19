@@ -59,6 +59,32 @@ func (p *TypeGenerator) GenStructMarshalNDRSizePreamble(ctx *emit.Env, field *mi
 	})
 }
 
+// DeclaresSizeLocals reports whether the code of the struct member declares the local variables of the array
+// size information (sizeInfo, dimLength1, the string buffer and so on): the member is an array that is not
+// laid out as plain fixed number of elements.
+func (p *TypeGenerator) DeclaresSizeLocals(field *midl.Field) bool {
+	scopes := desc.Of(field)
+	return scopes.Is(midl.TypeArray) && !p.IsPlainFixedArray(nil, scopes, field)
+}
+
+// GenFieldScoped runs gen, that emits the code of the struct member, in its own block if another member of the
+// struct declares the same local variables: the members are emitted in one function body, so, e.g., two
+// fixed [string] members would declare sizeInfo and dimLength1 twice. A struct with a single such member
+// is left unwrapped.
+func (p *TypeGenerator) GenFieldScoped(ctx *emit.Env, field *midl.Field, gen func()) {
+	n := 0
+	for _, f := range p.Struct().Fields {
+		if p.DeclaresSizeLocals(f) {
+			n++
+		}
+	}
+	if n < 2 || !p.DeclaresSizeLocals(field) {
+		gen()
+		return
+	}
+	p.Block("", gen)
+}
+
 func (p *TypeGenerator) GenStructMarshalNDR(ctx *emit.Env) {
 
 	trailingField := p.Struct().LastFieldIndex()
@@ -76,7 +102,7 @@ func (p *TypeGenerator) GenStructMarshalNDR(ctx *emit.Env) {
 		// marshal fields.
 		for i, field := range p.Struct().Fields {
 			// marshal field.
-			p.GenFieldMarshalNDR(ctx, field, desc.Of(field))
+			p.GenFieldScoped(ctx, field, func() { p.GenFieldMarshalNDR(ctx, field, desc.Of(field)) })
 			// add trailing gap.
 			if i == trailingField {
 				if f := desc.Of(field); ndr.PlainAlignment(f) != ndr.PlainAlignment(p.Cursor) {
