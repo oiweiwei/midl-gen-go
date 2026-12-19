@@ -1,0 +1,10 @@
+[
+  uuid(12345678-1234-1234-1234-123456789abc),
+  version(1.0),
+  pointer_default(unique)
+]
+interface cbtest
+{
+  long Normal([in] long a, [out] long *b);
+  [callback] long Notify([in] long x, [out] long *y);
+}

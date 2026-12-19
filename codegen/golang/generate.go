@@ -176,6 +176,10 @@ func (p *Generator) GenInterface(ctx *emit.Env, iff *midl.Interface) {
 		p.GenOperation(ctx, op)
 	}
 
+	for _, op := range iff.Body.Callbacks {
+		p.GenOperation(ctx, op)
+	}
+
 	p.files(ctx, iff)
 }
 

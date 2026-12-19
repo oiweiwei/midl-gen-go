@@ -91,7 +91,7 @@ func (p *Generator) interfaceSymbols(ctx *emit.Env, iff *midl.Interface) []Symbo
 		}
 	}
 
-	for _, op := range iff.Body.Operations {
+	for _, op := range append(append([]*midl.Operation{}, iff.Body.Operations...), iff.Body.Callbacks...) {
 		out = append(out, p.symbol(ctx, "operation", iff.Name, op.Name, true, p.MethodName(ctx, op)))
 		octx := ctx.WithOwner(op.Name)
 		for _, param := range op.Params {
