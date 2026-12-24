@@ -265,6 +265,8 @@ func (a pAttr) Set(at pAttrType) pAttr {
 		a.Format.Hex = true
 	case FORMAT_PRESERVE_NULL:
 		a.Format.PreserveNull = true
+	case FORMAT_LITTLE_ENDIAN:
+		a.Format.LittleEndian = true
 	case SWITCH_IS:
 		a.SwitchIs = at.Attr.SwitchIs
 	case IGNORE:
@@ -422,6 +424,9 @@ func (a pAttr) MapAttr() map[int]interface{} {
 	}
 	if a.Format.PreserveNull {
 		ret[FORMAT_PRESERVE_NULL] = a.Format.PreserveNull
+	}
+	if a.Format.LittleEndian {
+		ret[FORMAT_LITTLE_ENDIAN] = a.Format.LittleEndian
 	}
 	if !a.SwitchIs.IsEmpty() {
 		ret[SWITCH_IS] = a.SwitchIs
@@ -634,6 +639,9 @@ func (a pAttr) Merge(ma pAttr) pAttr {
 	}
 	if ma.Format.PreserveNull {
 		a.Format.PreserveNull = ma.Format.PreserveNull
+	}
+	if ma.Format.LittleEndian {
+		a.Format.LittleEndian = ma.Format.LittleEndian
 	}
 	if !ma.SwitchIs.IsEmpty() {
 		a.SwitchIs = ma.SwitchIs
@@ -884,6 +892,7 @@ var pAllowedFieldAttr = []int{
 	FORMAT_RUNE,
 	FORMAT_HEX,
 	FORMAT_PRESERVE_NULL,
+	FORMAT_LITTLE_ENDIAN,
 	FORMAT_MULTI_SIZE,
 	SWITCH_IS,
 	IGNORE,
@@ -909,6 +918,7 @@ var pAllowedParamAttr = []int{
 	FORMAT_RUNE,
 	FORMAT_HEX,
 	FORMAT_PRESERVE_NULL,
+	FORMAT_LITTLE_ENDIAN,
 	FORMAT_MULTI_SIZE,
 	SWITCH_IS,
 	IGNORE,
@@ -936,6 +946,7 @@ var pAllowedTypeAttr = []int{
 	FORMAT_RUNE,
 	FORMAT_HEX,
 	FORMAT_PRESERVE_NULL,
+	FORMAT_LITTLE_ENDIAN,
 	FORMAT_MULTI_SIZE,
 	POINTER,
 	V1_ENUM,

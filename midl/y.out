@@ -4,7 +4,7 @@ state 0
 	main: .    (1)
 	attributes0: .    (55)
 
-	$end  reduce 1 (src line 379)
+	$end  reduce 1 (src line 380)
 	STRUCT  shift 31
 	CONST  shift 24
 	ENUM  shift 35
@@ -14,7 +14,7 @@ state 0
 	PRAGMA_DEFINE  shift 25
 	PRAGMA_CPP_QUOTE  shift 26
 	'['  shift 37
-	.  reduce 55 (src line 755)
+	.  reduce 55 (src line 756)
 
 	external  goto 3
 	file  goto 2
@@ -57,7 +57,7 @@ state 2
 	file:  file.external 
 	attributes0: .    (55)
 
-	$end  reduce 2 (src line 380)
+	$end  reduce 2 (src line 381)
 	STRUCT  shift 31
 	CONST  shift 24
 	ENUM  shift 35
@@ -67,7 +67,7 @@ state 2
 	PRAGMA_DEFINE  shift 25
 	PRAGMA_CPP_QUOTE  shift 26
 	'['  shift 37
-	.  reduce 55 (src line 755)
+	.  reduce 55 (src line 756)
 
 	external  goto 38
 	library  goto 10
@@ -99,19 +99,19 @@ state 2
 state 3
 	file:  external.    (3)
 
-	.  reduce 3 (src line 387)
+	.  reduce 3 (src line 388)
 
 
 state 4
 	external:  import1.    (5)
 
-	.  reduce 5 (src line 446)
+	.  reduce 5 (src line 447)
 
 
 state 5
 	external:  export.    (6)
 
-	.  reduce 6 (src line 450)
+	.  reduce 6 (src line 451)
 
 
 state 6
@@ -119,7 +119,7 @@ state 6
 	semicolon: .    (13)
 
 	';'  shift 40
-	.  reduce 13 (src line 519)
+	.  reduce 13 (src line 520)
 
 	semicolon  goto 39
 
@@ -128,7 +128,7 @@ state 7
 	semicolon: .    (13)
 
 	';'  shift 40
-	.  reduce 13 (src line 519)
+	.  reduce 13 (src line 520)
 
 	semicolon  goto 41
 
@@ -137,7 +137,7 @@ state 8
 	semicolon: .    (13)
 
 	';'  shift 40
-	.  reduce 13 (src line 519)
+	.  reduce 13 (src line 520)
 
 	semicolon  goto 42
 
@@ -146,7 +146,7 @@ state 9
 	semicolon: .    (13)
 
 	';'  shift 40
-	.  reduce 13 (src line 519)
+	.  reduce 13 (src line 520)
 
 	semicolon  goto 43
 
@@ -155,7 +155,7 @@ state 10
 	semicolon: .    (13)
 
 	';'  shift 40
-	.  reduce 13 (src line 519)
+	.  reduce 13 (src line 520)
 
 	semicolon  goto 44
 
@@ -164,7 +164,7 @@ state 11
 	semicolon: .    (13)
 
 	';'  shift 40
-	.  reduce 13 (src line 519)
+	.  reduce 13 (src line 520)
 
 	semicolon  goto 45
 
@@ -195,7 +195,7 @@ state 14
 state 15
 	export:  pragma_declarator.    (138)
 
-	.  reduce 138 (src line 1185)
+	.  reduce 138 (src line 1186)
 
 
 state 16
@@ -211,7 +211,7 @@ state 17
 	interface:  interface_header.'{' '}' 
 
 	'{'  shift 53
-	.  reduce 50 (src line 729)
+	.  reduce 50 (src line 730)
 
 
 state 18
@@ -279,7 +279,7 @@ state 24
 	BOOLEAN  shift 70
 	VOID  shift 71
 	IDENT  shift 67
-	.  reduce 259 (src line 2064)
+	.  reduce 259 (src line 2065)
 
 	const_type_spec  goto 65
 	primitive_integer_type  goto 66
@@ -306,19 +306,19 @@ state 26
 state 27
 	tagged_declarator:  tagged_struct_declarator.    (219)
 
-	.  reduce 219 (src line 1789)
+	.  reduce 219 (src line 1790)
 
 
 state 28
 	tagged_declarator:  tagged_union_declarator.    (220)
 
-	.  reduce 220 (src line 1793)
+	.  reduce 220 (src line 1794)
 
 
 state 29
 	tagged_declarator:  tagged_enumeration_declarator.    (221)
 
-	.  reduce 221 (src line 1798)
+	.  reduce 221 (src line 1799)
 
 
 state 30
@@ -326,7 +326,7 @@ state 30
 	attributes1:  attributes1.'[' attributes_list comma ']' 
 
 	'['  shift 83
-	.  reduce 56 (src line 759)
+	.  reduce 56 (src line 760)
 
 
 state 31
@@ -341,7 +341,7 @@ state 31
 state 32
 	tagged_struct_declarator:  tagged_struct.    (272)
 
-	.  reduce 272 (src line 2120)
+	.  reduce 272 (src line 2121)
 
 
 state 33
@@ -358,7 +358,7 @@ state 33
 state 34
 	tagged_union_declarator:  tagged_union.    (283)
 
-	.  reduce 283 (src line 2195)
+	.  reduce 283 (src line 2196)
 
 
 state 35
@@ -373,7 +373,7 @@ state 35
 state 36
 	tagged_enumeration_declarator:  tagged_enumeration.    (322)
 
-	.  reduce 322 (src line 2482)
+	.  reduce 322 (src line 2483)
 
 
 state 37
@@ -455,49 +455,49 @@ state 37
 state 38
 	file:  file external.    (4)
 
-	.  reduce 4 (src line 403)
+	.  reduce 4 (src line 404)
 
 
 state 39
 	external:  interface semicolon.    (7)
 
-	.  reduce 7 (src line 460)
+	.  reduce 7 (src line 461)
 
 
 state 40
 	semicolon:  ';'.    (14)
 
-	.  reduce 14 (src line 520)
+	.  reduce 14 (src line 521)
 
 
 state 41
 	external:  coclass semicolon.    (8)
 
-	.  reduce 8 (src line 492)
+	.  reduce 8 (src line 493)
 
 
 state 42
 	external:  dispinterface semicolon.    (9)
 
-	.  reduce 9 (src line 497)
+	.  reduce 9 (src line 498)
 
 
 state 43
 	external:  importlib semicolon.    (10)
 
-	.  reduce 10 (src line 502)
+	.  reduce 10 (src line 503)
 
 
 state 44
 	external:  library semicolon.    (11)
 
-	.  reduce 11 (src line 507)
+	.  reduce 11 (src line 508)
 
 
 state 45
 	external:  module semicolon.    (12)
 
-	.  reduce 12 (src line 512)
+	.  reduce 12 (src line 513)
 
 
 state 46
@@ -512,7 +512,7 @@ state 46
 state 47
 	import_list:  import_name.    (140)
 
-	.  reduce 140 (src line 1195)
+	.  reduce 140 (src line 1196)
 
 
 state 48
@@ -520,31 +520,31 @@ state 48
 	string_literal:  string_literal.STRING_LITERAL 
 
 	STRING_LITERAL  shift 160
-	.  reduce 142 (src line 1205)
+	.  reduce 142 (src line 1206)
 
 
 state 49
-	string_literal:  STRING_LITERAL.    (366)
+	string_literal:  STRING_LITERAL.    (367)
 
-	.  reduce 366 (src line 2786)
+	.  reduce 367 (src line 2791)
 
 
 state 50
 	export:  type_declarator ';'.    (136)
 
-	.  reduce 136 (src line 1177)
+	.  reduce 136 (src line 1178)
 
 
 state 51
 	export:  const_declarator ';'.    (137)
 
-	.  reduce 137 (src line 1181)
+	.  reduce 137 (src line 1182)
 
 
 state 52
 	export:  tagged_declarator ';'.    (139)
 
-	.  reduce 139 (src line 1189)
+	.  reduce 139 (src line 1190)
 
 
 state 53
@@ -553,7 +553,7 @@ state 53
 	import: .    (131)
 
 	'}'  shift 162
-	.  reduce 131 (src line 1141)
+	.  reduce 131 (src line 1142)
 
 	interface_body  goto 161
 	import  goto 163
@@ -563,7 +563,7 @@ state 54
 	coclass_attributes0: .    (33)
 
 	'['  shift 167
-	.  reduce 33 (src line 624)
+	.  reduce 33 (src line 625)
 
 	coclass_member_list  goto 164
 	coclass_member  goto 165
@@ -600,7 +600,7 @@ state 57
 	PRAGMA_DEFINE  shift 25
 	PRAGMA_CPP_QUOTE  shift 26
 	'['  shift 37
-	.  reduce 55 (src line 755)
+	.  reduce 55 (src line 756)
 
 	external  goto 3
 	file  goto 174
@@ -637,7 +637,7 @@ state 58
 
 	CONST  shift 24
 	'['  shift 37
-	.  reduce 55 (src line 755)
+	.  reduce 55 (src line 756)
 
 	module_member_list  goto 175
 	module_member  goto 176
@@ -686,7 +686,7 @@ state 64
 	attributes0: .    (55)
 
 	'['  shift 37
-	.  reduce 55 (src line 755)
+	.  reduce 55 (src line 756)
 
 	attributes0  goto 185
 	attributes1  goto 30
@@ -701,13 +701,13 @@ state 65
 state 66
 	const_type_spec:  primitive_integer_type.    (146)
 
-	.  reduce 146 (src line 1262)
+	.  reduce 146 (src line 1263)
 
 
 state 67
 	const_type_spec:  IDENT.    (147)
 
-	.  reduce 147 (src line 1266)
+	.  reduce 147 (src line 1267)
 
 
 state 68
@@ -715,7 +715,7 @@ state 68
 	const_type_spec:  CHAR.'*' 
 
 	'*'  shift 187
-	.  reduce 148 (src line 1300)
+	.  reduce 148 (src line 1301)
 
 
 state 69
@@ -727,14 +727,14 @@ state 69
 	SHORT  shift 79
 	SMALL  shift 80
 	CHAR  shift 188
-	.  reduce 260 (src line 2068)
+	.  reduce 260 (src line 2069)
 
 	integer_size  goto 189
 
 state 70
 	const_type_spec:  BOOLEAN.    (150)
 
-	.  reduce 150 (src line 1308)
+	.  reduce 150 (src line 1309)
 
 
 state 71
@@ -747,19 +747,19 @@ state 71
 state 72
 	primitive_integer_type:  signed_integer.    (235)
 
-	.  reduce 235 (src line 1877)
+	.  reduce 235 (src line 1878)
 
 
 state 73
 	primitive_integer_type:  unsigned_integer.    (236)
 
-	.  reduce 236 (src line 1881)
+	.  reduce 236 (src line 1882)
 
 
 state 74
 	primitive_integer_type:  ms_integer.    (237)
 
-	.  reduce 237 (src line 1885)
+	.  reduce 237 (src line 1886)
 
 
 state 75
@@ -769,7 +769,7 @@ state 75
 	LONG  shift 78
 	SHORT  shift 79
 	SMALL  shift 80
-	.  reduce 261 (src line 2072)
+	.  reduce 261 (src line 2073)
 
 	integer_size  goto 191
 
@@ -780,7 +780,7 @@ state 76
 
 	UNSIGNED  shift 193
 	INT  shift 194
-	.  reduce 264 (src line 2082)
+	.  reduce 264 (src line 2083)
 
 	int  goto 192
 
@@ -804,19 +804,19 @@ state 77
 state 78
 	integer_size:  LONG.    (248)
 
-	.  reduce 248 (src line 1997)
+	.  reduce 248 (src line 1998)
 
 
 state 79
 	integer_size:  SHORT.    (249)
 
-	.  reduce 249 (src line 2001)
+	.  reduce 249 (src line 2002)
 
 
 state 80
 	integer_size:  SMALL.    (250)
 
-	.  reduce 250 (src line 2005)
+	.  reduce 250 (src line 2006)
 
 
 state 81
@@ -944,13 +944,13 @@ state 84
 	tagged_struct:  STRUCT tag.'{' member_list '}' 
 
 	'{'  shift 232
-	.  reduce 271 (src line 2109)
+	.  reduce 271 (src line 2110)
 
 
 state 85
 	tag:  IDENT.    (275)
 
-	.  reduce 275 (src line 2148)
+	.  reduce 275 (src line 2149)
 
 
 state 86
@@ -961,7 +961,7 @@ state 86
 
 	SWITCH  shift 235
 	'{'  shift 234
-	.  reduce 282 (src line 2191)
+	.  reduce 282 (src line 2192)
 
 	union_switch  goto 233
 
@@ -970,7 +970,7 @@ state 87
 	tagged_enumeration:  ENUM tag.'{' enumeration1 comma '}' 
 
 	'{'  shift 236
-	.  reduce 321 (src line 2478)
+	.  reduce 321 (src line 2479)
 
 
 state 88
@@ -979,14 +979,14 @@ state 88
 	comma: .    (326)
 
 	','  shift 238
-	.  reduce 326 (src line 2528)
+	.  reduce 326 (src line 2529)
 
 	comma  goto 237
 
 state 89
 	attributes_list:  attribute.    (59)
 
-	.  reduce 59 (src line 775)
+	.  reduce 59 (src line 776)
 
 
 state 90
@@ -1035,7 +1035,7 @@ state 95
 state 96
 	attribute:  ptr_attr.    (67)
 
-	.  reduce 67 (src line 810)
+	.  reduce 67 (src line 811)
 
 
 state 97
@@ -1048,7 +1048,7 @@ state 97
 state 98
 	attribute:  usage_attribute.    (69)
 
-	.  reduce 69 (src line 822)
+	.  reduce 69 (src line 823)
 
 
 state 99
@@ -1061,19 +1061,19 @@ state 99
 state 100
 	attribute:  union_instance_switch_attr.    (71)
 
-	.  reduce 71 (src line 830)
+	.  reduce 71 (src line 831)
 
 
 state 101
 	attribute:  IGNORE.    (72)
 
-	.  reduce 72 (src line 834)
+	.  reduce 72 (src line 835)
 
 
 state 102
 	attribute:  directional_attribute.    (73)
 
-	.  reduce 73 (src line 838)
+	.  reduce 73 (src line 839)
 
 
 state 103
@@ -1086,43 +1086,43 @@ state 103
 state 104
 	attribute:  union_type_switch_attr.    (75)
 
-	.  reduce 75 (src line 846)
+	.  reduce 75 (src line 847)
 
 
 state 105
 	attribute:  HANDLE.    (76)
 
-	.  reduce 76 (src line 850)
+	.  reduce 76 (src line 851)
 
 
 state 106
 	attribute:  IDEMPOTENT.    (77)
 
-	.  reduce 77 (src line 854)
+	.  reduce 77 (src line 855)
 
 
 state 107
 	attribute:  BROADCAST.    (78)
 
-	.  reduce 78 (src line 858)
+	.  reduce 78 (src line 859)
 
 
 state 108
 	attribute:  MAYBE.    (79)
 
-	.  reduce 79 (src line 862)
+	.  reduce 79 (src line 863)
 
 
 state 109
 	attribute:  REFLECT_DELETIONS.    (80)
 
-	.  reduce 80 (src line 866)
+	.  reduce 80 (src line 867)
 
 
 state 110
 	attribute:  UUID.    (81)
 
-	.  reduce 81 (src line 870)
+	.  reduce 81 (src line 871)
 
 
 state 111
@@ -1149,7 +1149,7 @@ state 113
 state 114
 	attribute:  LOCAL.    (85)
 
-	.  reduce 85 (src line 886)
+	.  reduce 85 (src line 887)
 
 
 state 115
@@ -1162,43 +1162,43 @@ state 115
 state 116
 	attribute:  V1_ENUM.    (87)
 
-	.  reduce 87 (src line 901)
+	.  reduce 87 (src line 902)
 
 
 state 117
 	attribute:  MS_UNION.    (88)
 
-	.  reduce 88 (src line 905)
+	.  reduce 88 (src line 906)
 
 
 state 118
 	attribute:  range_attribute.    (89)
 
-	.  reduce 89 (src line 909)
+	.  reduce 89 (src line 910)
 
 
 state 119
 	attribute:  DISABLE_CONSISTENCY_CHECK.    (90)
 
-	.  reduce 90 (src line 913)
+	.  reduce 90 (src line 914)
 
 
 state 120
 	attribute:  OBJECT.    (91)
 
-	.  reduce 91 (src line 917)
+	.  reduce 91 (src line 918)
 
 
 state 121
 	attribute:  CALLBACK.    (92)
 
-	.  reduce 92 (src line 921)
+	.  reduce 92 (src line 922)
 
 
 state 122
 	attribute:  RETVAL.    (93)
 
-	.  reduce 93 (src line 925)
+	.  reduce 93 (src line 926)
 
 
 state 123
@@ -1239,25 +1239,25 @@ state 127
 state 128
 	attribute:  DUAL.    (99)
 
-	.  reduce 99 (src line 949)
+	.  reduce 99 (src line 950)
 
 
 state 129
 	attribute:  PROPGET.    (100)
 
-	.  reduce 100 (src line 953)
+	.  reduce 100 (src line 954)
 
 
 state 130
 	attribute:  PROPPUT.    (101)
 
-	.  reduce 101 (src line 957)
+	.  reduce 101 (src line 958)
 
 
 state 131
 	attribute:  PROPPUTREF.    (102)
 
-	.  reduce 102 (src line 961)
+	.  reduce 102 (src line 962)
 
 
 state 132
@@ -1270,19 +1270,19 @@ state 132
 state 133
 	attribute:  HIDDEN.    (104)
 
-	.  reduce 104 (src line 978)
+	.  reduce 104 (src line 979)
 
 
 state 134
 	attribute:  NONEXTENSIBLE.    (105)
 
-	.  reduce 105 (src line 982)
+	.  reduce 105 (src line 983)
 
 
 state 135
 	attribute:  RESTRICTED.    (106)
 
-	.  reduce 106 (src line 986)
+	.  reduce 106 (src line 987)
 
 
 state 136
@@ -1295,25 +1295,25 @@ state 136
 state 137
 	attribute:  ODL.    (108)
 
-	.  reduce 108 (src line 999)
+	.  reduce 108 (src line 1000)
 
 
 state 138
 	attribute:  OLEAUTOMATION.    (109)
 
-	.  reduce 109 (src line 1003)
+	.  reduce 109 (src line 1004)
 
 
 state 139
 	attribute:  OPTIONAL.    (110)
 
-	.  reduce 110 (src line 1007)
+	.  reduce 110 (src line 1008)
 
 
 state 140
 	attribute:  APPOBJECT.    (111)
 
-	.  reduce 111 (src line 1011)
+	.  reduce 111 (src line 1012)
 
 
 state 141
@@ -1340,7 +1340,7 @@ state 143
 state 144
 	attribute:  PUBLIC.    (115)
 
-	.  reduce 115 (src line 1027)
+	.  reduce 115 (src line 1028)
 
 
 state 145
@@ -1365,33 +1365,33 @@ state 147
 
 
 state 148
-	ptr_attr:  POINTER_REF.    (358)
+	ptr_attr:  POINTER_REF.    (359)
 
-	.  reduce 358 (src line 2740)
+	.  reduce 359 (src line 2745)
 
 
 state 149
-	ptr_attr:  POINTER_UNIQUE.    (359)
+	ptr_attr:  POINTER_UNIQUE.    (360)
 
-	.  reduce 359 (src line 2744)
+	.  reduce 360 (src line 2749)
 
 
 state 150
-	ptr_attr:  POINTER_PTR.    (360)
+	ptr_attr:  POINTER_PTR.    (361)
 
-	.  reduce 360 (src line 2748)
+	.  reduce 361 (src line 2753)
 
 
 state 151
 	usage_attribute:  USAGE_STRING.    (338)
 
-	.  reduce 338 (src line 2620)
+	.  reduce 338 (src line 2621)
 
 
 state 152
 	usage_attribute:  USAGE_CONTEXT_HANDLE.    (339)
 
-	.  reduce 339 (src line 2624)
+	.  reduce 339 (src line 2625)
 
 
 state 153
@@ -1402,15 +1402,15 @@ state 153
 
 
 state 154
-	directional_attribute:  IN.    (369)
+	directional_attribute:  IN.    (370)
 
-	.  reduce 369 (src line 2814)
+	.  reduce 370 (src line 2819)
 
 
 state 155
-	directional_attribute:  OUT.    (370)
+	directional_attribute:  OUT.    (371)
 
-	.  reduce 370 (src line 2818)
+	.  reduce 371 (src line 2823)
 
 
 state 156
@@ -1431,7 +1431,7 @@ state 157
 state 158
 	import1:  IMPORT import_list ';'.    (133)
 
-	.  reduce 133 (src line 1151)
+	.  reduce 133 (src line 1152)
 
 
 state 159
@@ -1444,9 +1444,9 @@ state 159
 	string_literal  goto 48
 
 state 160
-	string_literal:  string_literal STRING_LITERAL.    (365)
+	string_literal:  string_literal STRING_LITERAL.    (366)
 
-	.  reduce 365 (src line 2782)
+	.  reduce 366 (src line 2787)
 
 
 state 161
@@ -1459,7 +1459,7 @@ state 161
 state 162
 	interface:  interface_header '{' '}'.    (51)
 
-	.  reduce 51 (src line 733)
+	.  reduce 51 (src line 734)
 
 
 state 163
@@ -1475,7 +1475,7 @@ state 163
 	PRAGMA_DEFINE  shift 25
 	PRAGMA_CPP_QUOTE  shift 26
 	'['  shift 37
-	.  reduce 55 (src line 755)
+	.  reduce 55 (src line 756)
 
 	interface_component  goto 273
 	interface_component1  goto 271
@@ -1502,7 +1502,7 @@ state 164
 
 	'}'  shift 277
 	'['  shift 167
-	.  reduce 33 (src line 624)
+	.  reduce 33 (src line 625)
 
 	coclass_member  goto 278
 	coclass_attributes0  goto 166
@@ -1510,7 +1510,7 @@ state 164
 state 165
 	coclass_member_list:  coclass_member.    (27)
 
-	.  reduce 27 (src line 594)
+	.  reduce 27 (src line 595)
 
 
 state 166
@@ -1547,7 +1547,7 @@ state 168
 state 169
 	dispinterface_body:  dispinterface_component.    (41)
 
-	.  reduce 41 (src line 680)
+	.  reduce 41 (src line 681)
 
 
 state 170
@@ -1593,9 +1593,9 @@ state 174
 	IMPORTLIB  shift 20
 	PRAGMA_DEFINE  shift 25
 	PRAGMA_CPP_QUOTE  shift 26
-	'}'  reduce 17 (src line 536)
+	'}'  reduce 17 (src line 537)
 	'['  shift 37
-	.  reduce 55 (src line 755)
+	.  reduce 55 (src line 756)
 
 	external  goto 38
 	library  goto 10
@@ -1632,7 +1632,7 @@ state 175
 	CONST  shift 24
 	'}'  shift 293
 	'['  shift 37
-	.  reduce 55 (src line 755)
+	.  reduce 55 (src line 756)
 
 	module_member  goto 294
 	op_declarator  goto 178
@@ -1650,13 +1650,13 @@ state 176
 state 177
 	module_member:  const_declarator.    (23)
 
-	.  reduce 23 (src line 572)
+	.  reduce 23 (src line 573)
 
 
 state 178
 	module_member:  op_declarator.    (24)
 
-	.  reduce 24 (src line 576)
+	.  reduce 24 (src line 577)
 
 
 state 179
@@ -1682,7 +1682,7 @@ state 179
 	ISO_UCS  shift 324
 	WCHAR_T  shift 321
 	IDENT  shift 310
-	.  reduce 259 (src line 2064)
+	.  reduce 259 (src line 2065)
 
 	simple_type_spec  goto 296
 	type_ident  goto 299
@@ -1707,25 +1707,25 @@ state 179
 state 180
 	library_header:  attributes0 LIBRARY IDENT.    (16)
 
-	.  reduce 16 (src line 530)
+	.  reduce 16 (src line 531)
 
 
 state 181
 	module_header:  attributes0 MODULE IDENT.    (20)
 
-	.  reduce 20 (src line 554)
+	.  reduce 20 (src line 555)
 
 
 state 182
 	coclass_header:  attributes0 COCLASS IDENT.    (26)
 
-	.  reduce 26 (src line 588)
+	.  reduce 26 (src line 589)
 
 
 state 183
 	dispinterface_header:  attributes0 DISPINTERFACE IDENT.    (40)
 
-	.  reduce 40 (src line 674)
+	.  reduce 40 (src line 675)
 
 
 state 184
@@ -1733,7 +1733,7 @@ state 184
 	interface_base: .    (53)
 
 	':'  shift 326
-	.  reduce 53 (src line 745)
+	.  reduce 53 (src line 746)
 
 	interface_base  goto 325
 
@@ -1764,7 +1764,7 @@ state 185
 	UNION  shift 337
 	WCHAR_T  shift 321
 	IDENT  shift 310
-	.  reduce 259 (src line 2064)
+	.  reduce 259 (src line 2065)
 
 	struct_type  goto 331
 	union_type  goto 332
@@ -1809,13 +1809,13 @@ state 186
 state 187
 	const_type_spec:  CHAR '*'.    (152)
 
-	.  reduce 152 (src line 1316)
+	.  reduce 152 (src line 1317)
 
 
 state 188
 	const_type_spec:  UNSIGNED CHAR.    (149)
 
-	.  reduce 149 (src line 1304)
+	.  reduce 149 (src line 1305)
 
 
 state 189
@@ -1823,14 +1823,14 @@ state 189
 	int: .    (264)
 
 	INT  shift 194
-	.  reduce 264 (src line 2082)
+	.  reduce 264 (src line 2083)
 
 	int  goto 341
 
 state 190
 	const_type_spec:  VOID '*'.    (151)
 
-	.  reduce 151 (src line 1312)
+	.  reduce 151 (src line 1313)
 
 
 state 191
@@ -1838,14 +1838,14 @@ state 191
 	int: .    (264)
 
 	INT  shift 194
-	.  reduce 264 (src line 2082)
+	.  reduce 264 (src line 2083)
 
 	int  goto 342
 
 state 192
 	signed_integer:  integer_size int.    (239)
 
-	.  reduce 239 (src line 1902)
+	.  reduce 239 (src line 1903)
 
 
 state 193
@@ -1853,62 +1853,62 @@ state 193
 	int: .    (264)
 
 	INT  shift 194
-	.  reduce 264 (src line 2082)
+	.  reduce 264 (src line 2083)
 
 	int  goto 343
 
 state 194
 	int:  INT.    (265)
 
-	.  reduce 265 (src line 2083)
+	.  reduce 265 (src line 2084)
 
 
 state 195
 	ms_integer:  sign INT.    (242)
 
-	.  reduce 242 (src line 1940)
+	.  reduce 242 (src line 1941)
 
 
 state 196
 	ms_integer:  sign INT8.    (243)
 
-	.  reduce 243 (src line 1949)
+	.  reduce 243 (src line 1950)
 
 
 state 197
 	ms_integer:  sign INT16.    (244)
 
-	.  reduce 244 (src line 1958)
+	.  reduce 244 (src line 1959)
 
 
 state 198
 	ms_integer:  sign INT32.    (245)
 
-	.  reduce 245 (src line 1967)
+	.  reduce 245 (src line 1968)
 
 
 state 199
 	ms_integer:  sign INT3264.    (246)
 
-	.  reduce 246 (src line 1976)
+	.  reduce 246 (src line 1977)
 
 
 state 200
 	ms_integer:  sign INT64.    (247)
 
-	.  reduce 247 (src line 1985)
+	.  reduce 247 (src line 1986)
 
 
 state 201
 	pragma_declarator:  PRAGMA_DEFINE IDENT const_exp.    (144)
 
-	.  reduce 144 (src line 1222)
+	.  reduce 144 (src line 1223)
 
 
 state 202
 	const_exp:  integer_const_exp.    (153)
 
-	.  reduce 153 (src line 1322)
+	.  reduce 153 (src line 1323)
 
 
 state 203
@@ -1916,37 +1916,37 @@ state 203
 	string_literal:  string_literal.STRING_LITERAL 
 
 	STRING_LITERAL  shift 160
-	.  reduce 154 (src line 1326)
+	.  reduce 154 (src line 1327)
 
 
 state 204
 	const_exp:  CHARACTER_LITERAL.    (155)
 
-	.  reduce 155 (src line 1330)
+	.  reduce 155 (src line 1331)
 
 
 state 205
 	const_exp:  NULL.    (156)
 
-	.  reduce 156 (src line 1334)
+	.  reduce 156 (src line 1335)
 
 
 state 206
 	const_exp:  TRUE.    (157)
 
-	.  reduce 157 (src line 1338)
+	.  reduce 157 (src line 1339)
 
 
 state 207
 	const_exp:  FALSE.    (158)
 
-	.  reduce 158 (src line 1342)
+	.  reduce 158 (src line 1343)
 
 
 state 208
 	integer_const_exp:  conditional_exp.    (159)
 
-	.  reduce 159 (src line 1348)
+	.  reduce 159 (src line 1349)
 
 
 state 209
@@ -1956,7 +1956,7 @@ state 209
 
 	LOGICAL_OR  shift 345
 	'?'  shift 344
-	.  reduce 160 (src line 1354)
+	.  reduce 160 (src line 1355)
 
 
 state 210
@@ -1964,7 +1964,7 @@ state 210
 	logical_and_exp:  logical_and_exp.LOGICAL_AND inclusive_or_exp 
 
 	LOGICAL_AND  shift 346
-	.  reduce 162 (src line 1369)
+	.  reduce 162 (src line 1370)
 
 
 state 211
@@ -1972,7 +1972,7 @@ state 211
 	inclusive_or_exp:  inclusive_or_exp.OR exclusive_or_exp 
 
 	OR  shift 347
-	.  reduce 164 (src line 1384)
+	.  reduce 164 (src line 1385)
 
 
 state 212
@@ -1980,7 +1980,7 @@ state 212
 	exclusive_or_exp:  exclusive_or_exp.XOR and_exp 
 
 	XOR  shift 348
-	.  reduce 166 (src line 1399)
+	.  reduce 166 (src line 1400)
 
 
 state 213
@@ -1988,7 +1988,7 @@ state 213
 	and_exp:  and_exp.AND equality_exp 
 
 	AND  shift 349
-	.  reduce 168 (src line 1414)
+	.  reduce 168 (src line 1415)
 
 
 state 214
@@ -1998,7 +1998,7 @@ state 214
 
 	EQ  shift 350
 	NE  shift 351
-	.  reduce 170 (src line 1429)
+	.  reduce 170 (src line 1430)
 
 
 state 215
@@ -2012,7 +2012,7 @@ state 215
 	GE  shift 355
 	LT  shift 352
 	GT  shift 353
-	.  reduce 172 (src line 1444)
+	.  reduce 172 (src line 1445)
 
 
 state 216
@@ -2022,7 +2022,7 @@ state 216
 
 	LSH  shift 356
 	RSH  shift 357
-	.  reduce 175 (src line 1468)
+	.  reduce 175 (src line 1469)
 
 
 state 217
@@ -2032,7 +2032,7 @@ state 217
 
 	'+'  shift 359
 	'-'  shift 358
-	.  reduce 180 (src line 1510)
+	.  reduce 180 (src line 1511)
 
 
 state 218
@@ -2044,19 +2044,19 @@ state 218
 	'*'  shift 360
 	'/'  shift 361
 	'%'  shift 362
-	.  reduce 183 (src line 1534)
+	.  reduce 183 (src line 1535)
 
 
 state 219
 	multiplicative_exp:  unary_exp.    (186)
 
-	.  reduce 186 (src line 1558)
+	.  reduce 186 (src line 1559)
 
 
 state 220
 	unary_exp:  primary_exp.    (190)
 
-	.  reduce 190 (src line 1591)
+	.  reduce 190 (src line 1592)
 
 
 state 221
@@ -2110,7 +2110,7 @@ state 224
 state 225
 	primary_exp:  INT_LITERAL.    (195)
 
-	.  reduce 195 (src line 1633)
+	.  reduce 195 (src line 1634)
 
 
 state 226
@@ -2123,7 +2123,7 @@ state 226
 state 227
 	primary_exp:  IDENT.    (197)
 
-	.  reduce 197 (src line 1646)
+	.  reduce 197 (src line 1647)
 
 
 state 228
@@ -2184,7 +2184,7 @@ state 231
 	comma: .    (326)
 
 	','  shift 238
-	.  reduce 326 (src line 2528)
+	.  reduce 326 (src line 2529)
 
 	comma  goto 371
 
@@ -2193,7 +2193,7 @@ state 232
 	attributes0: .    (55)
 
 	'['  shift 37
-	.  reduce 55 (src line 755)
+	.  reduce 55 (src line 756)
 
 	attributes0  goto 375
 	attributes1  goto 30
@@ -2206,7 +2206,7 @@ state 233
 	union_name: .    (296)
 
 	IDENT  shift 377
-	.  reduce 296 (src line 2307)
+	.  reduce 296 (src line 2308)
 
 	union_name  goto 376
 
@@ -2217,7 +2217,7 @@ state 234
 
 	';'  shift 384
 	'['  shift 386
-	.  reduce 55 (src line 755)
+	.  reduce 55 (src line 756)
 
 	attributes0  goto 375
 	attributes1  goto 30
@@ -2318,7 +2318,7 @@ state 238
 	WIRE_MARSHAL  shift 143
 	PUBLIC  shift 144
 	DLLNAME  shift 126
-	.  reduce 327 (src line 2529)
+	.  reduce 327 (src line 2530)
 
 	union_type_switch_attr  goto 104
 	attribute  goto 392
@@ -2330,7 +2330,7 @@ state 238
 
 state 239
 	attribute:  FIRST_IS '('.attr_var_list ')' 
-	attr_var: .    (352)
+	attr_var: .    (353)
 
 	SIZEOF  shift 226
 	INT_LITERAL  shift 225
@@ -2341,7 +2341,7 @@ state 239
 	'('  shift 229
 	'~'  shift 223
 	'!'  shift 224
-	.  reduce 352 (src line 2706)
+	.  reduce 353 (src line 2711)
 
 	integer_const_exp  goto 395
 	conditional_exp  goto 208
@@ -2362,7 +2362,7 @@ state 239
 
 state 240
 	attribute:  LAST_IS '('.attr_var_list ')' 
-	attr_var: .    (352)
+	attr_var: .    (353)
 
 	SIZEOF  shift 226
 	INT_LITERAL  shift 225
@@ -2373,7 +2373,7 @@ state 240
 	'('  shift 229
 	'~'  shift 223
 	'!'  shift 224
-	.  reduce 352 (src line 2706)
+	.  reduce 353 (src line 2711)
 
 	integer_const_exp  goto 395
 	conditional_exp  goto 208
@@ -2394,7 +2394,7 @@ state 240
 
 state 241
 	attribute:  LENGTH_IS '('.attr_var_list ')' 
-	attr_var: .    (352)
+	attr_var: .    (353)
 
 	SIZEOF  shift 226
 	INT_LITERAL  shift 225
@@ -2405,7 +2405,7 @@ state 241
 	'('  shift 229
 	'~'  shift 223
 	'!'  shift 224
-	.  reduce 352 (src line 2706)
+	.  reduce 353 (src line 2711)
 
 	integer_const_exp  goto 395
 	conditional_exp  goto 208
@@ -2426,7 +2426,7 @@ state 241
 
 state 242
 	attribute:  MIN_IS '('.attr_var_list ')' 
-	attr_var: .    (352)
+	attr_var: .    (353)
 
 	SIZEOF  shift 226
 	INT_LITERAL  shift 225
@@ -2437,7 +2437,7 @@ state 242
 	'('  shift 229
 	'~'  shift 223
 	'!'  shift 224
-	.  reduce 352 (src line 2706)
+	.  reduce 353 (src line 2711)
 
 	integer_const_exp  goto 395
 	conditional_exp  goto 208
@@ -2458,7 +2458,7 @@ state 242
 
 state 243
 	attribute:  MAX_IS '('.attr_var_list ')' 
-	attr_var: .    (352)
+	attr_var: .    (353)
 
 	SIZEOF  shift 226
 	INT_LITERAL  shift 225
@@ -2469,7 +2469,7 @@ state 243
 	'('  shift 229
 	'~'  shift 223
 	'!'  shift 224
-	.  reduce 352 (src line 2706)
+	.  reduce 353 (src line 2711)
 
 	integer_const_exp  goto 395
 	conditional_exp  goto 208
@@ -2491,7 +2491,7 @@ state 243
 state 244
 	attribute:  SIZE_IS '('.attr_var_list ')' 
 	attribute:  SIZE_IS '('.'*' ')' 
-	attr_var: .    (352)
+	attr_var: .    (353)
 
 	SIZEOF  shift 226
 	INT_LITERAL  shift 225
@@ -2502,7 +2502,7 @@ state 244
 	'('  shift 229
 	'~'  shift 223
 	'!'  shift 224
-	.  reduce 352 (src line 2706)
+	.  reduce 353 (src line 2711)
 
 	integer_const_exp  goto 395
 	conditional_exp  goto 208
@@ -2523,7 +2523,7 @@ state 244
 
 state 245
 	attribute:  GOEXT_DEFAULT_NULL '('.attr_var ')' 
-	attr_var: .    (352)
+	attr_var: .    (353)
 
 	SIZEOF  shift 226
 	INT_LITERAL  shift 225
@@ -2534,7 +2534,7 @@ state 245
 	'('  shift 229
 	'~'  shift 223
 	'!'  shift 224
-	.  reduce 352 (src line 2706)
+	.  reduce 353 (src line 2711)
 
 	integer_const_exp  goto 395
 	conditional_exp  goto 208
@@ -2561,6 +2561,7 @@ state 246
 	FORMAT_RUNE  shift 407
 	FORMAT_HEX  shift 408
 	FORMAT_PRESERVE_NULL  shift 409
+	FORMAT_LITTLE_ENDIAN  shift 410
 	.  error
 
 	format_attribute  goto 403
@@ -2587,10 +2588,10 @@ state 247
 	ISO_UCS  shift 324
 	WCHAR_T  shift 321
 	IDENT  shift 310
-	.  reduce 259 (src line 2064)
+	.  reduce 259 (src line 2065)
 
-	xmit_type  goto 410
-	simple_type_spec  goto 411
+	xmit_type  goto 411
+	simple_type_spec  goto 412
 	type_ident  goto 299
 	predefined_type_spec  goto 298
 	base_type_spec  goto 297
@@ -2613,10 +2614,10 @@ state 247
 state 248
 	attribute:  VERSION '('.version ')' 
 
-	INT_LITERAL  shift 413
+	INT_LITERAL  shift 414
 	.  error
 
-	version  goto 412
+	version  goto 413
 
 state 249
 	attribute:  ENDPOINT '('.port_spec1 ')' 
@@ -2624,18 +2625,18 @@ state 249
 	STRING_LITERAL  shift 49
 	.  error
 
-	port_spec1  goto 414
-	port_spec  goto 415
-	string_literal  goto 416
+	port_spec1  goto 415
+	port_spec  goto 416
+	string_literal  goto 417
 
 state 250
 	attribute:  EXCEPTIONS '('.excep_name1 ')' 
 
-	IDENT  shift 419
+	IDENT  shift 420
 	.  error
 
-	excep_name1  goto 417
-	excep_name  goto 418
+	excep_name1  goto 418
+	excep_name  goto 419
 
 state 251
 	attribute:  POINTER_DEFAULT '('.ptr_attr ')' 
@@ -2645,11 +2646,11 @@ state 251
 	POINTER_PTR  shift 150
 	.  error
 
-	ptr_attr  goto 420
+	ptr_attr  goto 421
 
 state 252
 	attribute:  IID_IS '('.attr_var ')' 
-	attr_var: .    (352)
+	attr_var: .    (353)
 
 	SIZEOF  shift 226
 	INT_LITERAL  shift 225
@@ -2660,7 +2661,7 @@ state 252
 	'('  shift 229
 	'~'  shift 223
 	'!'  shift 224
-	.  reduce 352 (src line 2706)
+	.  reduce 353 (src line 2711)
 
 	integer_const_exp  goto 395
 	conditional_exp  goto 208
@@ -2676,7 +2677,7 @@ state 252
 	multiplicative_exp  goto 218
 	unary_exp  goto 219
 	primary_exp  goto 220
-	attr_var  goto 421
+	attr_var  goto 422
 
 state 253
 	attribute:  HELP_STRING '('.string_literal ')' 
@@ -2684,7 +2685,7 @@ state 253
 	STRING_LITERAL  shift 49
 	.  error
 
-	string_literal  goto 422
+	string_literal  goto 423
 
 state 254
 	attribute:  HELP_CONTEXT '('.string_literal ')' 
@@ -2692,7 +2693,7 @@ state 254
 	STRING_LITERAL  shift 49
 	.  error
 
-	string_literal  goto 423
+	string_literal  goto 424
 
 state 255
 	attribute:  DLLNAME '('.string_literal ')' 
@@ -2700,7 +2701,7 @@ state 255
 	STRING_LITERAL  shift 49
 	.  error
 
-	string_literal  goto 424
+	string_literal  goto 425
 
 state 256
 	attribute:  DOC_STRING '('.string_literal ')' 
@@ -2708,7 +2709,7 @@ state 256
 	STRING_LITERAL  shift 49
 	.  error
 
-	string_literal  goto 425
+	string_literal  goto 426
 
 state 257
 	attribute:  ID '('.integer_const_exp ')' 
@@ -2724,7 +2725,7 @@ state 257
 	'!'  shift 224
 	.  error
 
-	integer_const_exp  goto 426
+	integer_const_exp  goto 427
 	conditional_exp  goto 208
 	logical_or_exp  goto 209
 	logical_and_exp  goto 210
@@ -2759,7 +2760,7 @@ state 258
 	.  error
 
 	string_literal  goto 203
-	const_exp  goto 427
+	const_exp  goto 428
 	integer_const_exp  goto 202
 	conditional_exp  goto 208
 	logical_or_exp  goto 209
@@ -2781,19 +2782,19 @@ state 259
 	STRING_LITERAL  shift 49
 	.  error
 
-	string_literal  goto 428
+	string_literal  goto 429
 
 state 260
 	attribute:  CALL_AS '('.IDENT ')' 
 
-	IDENT  shift 429
+	IDENT  shift 430
 	.  error
 
 
 state 261
 	attribute:  WIRE_MARSHAL '('.IDENT ')' 
 
-	IDENT  shift 430
+	IDENT  shift 431
 	.  error
 
 
@@ -2824,13 +2825,13 @@ state 262
 	UNION  shift 337
 	WCHAR_T  shift 321
 	IDENT  shift 310
-	.  reduce 259 (src line 2064)
+	.  reduce 259 (src line 2065)
 
 	struct_type  goto 331
 	union_type  goto 332
 	pipe_type  goto 335
 	enumeration_type  goto 333
-	type_spec  goto 431
+	type_spec  goto 432
 	tagged_struct  goto 32
 	tagged_struct_declarator  goto 27
 	constructed_type_spec  goto 330
@@ -2862,7 +2863,7 @@ state 262
 state 263
 	attribute:  PAD '('.INT_LITERAL ')' 
 
-	INT_LITERAL  shift 432
+	INT_LITERAL  shift 433
 	.  error
 
 
@@ -2871,15 +2872,15 @@ state 264
 	attributes0: .    (55)
 
 	'['  shift 37
-	.  reduce 55 (src line 755)
+	.  reduce 55 (src line 756)
 
 	attributes0  goto 375
 	attributes1  goto 30
-	field_declarator  goto 433
+	field_declarator  goto 434
 
 state 265
 	union_instance_switch_attr:  SWITCH_IS '('.attr_var ')' 
-	attr_var: .    (352)
+	attr_var: .    (353)
 
 	SIZEOF  shift 226
 	INT_LITERAL  shift 225
@@ -2890,7 +2891,7 @@ state 265
 	'('  shift 229
 	'~'  shift 223
 	'!'  shift 224
-	.  reduce 352 (src line 2706)
+	.  reduce 353 (src line 2711)
 
 	integer_const_exp  goto 395
 	conditional_exp  goto 208
@@ -2906,27 +2907,27 @@ state 265
 	multiplicative_exp  goto 218
 	unary_exp  goto 219
 	primary_exp  goto 220
-	attr_var  goto 434
+	attr_var  goto 435
 
 state 266
 	union_type_switch_attr:  SWITCH_TYPE '('.switch_type_spec ')' 
 	sign: .    (259)
 
-	UNSIGNED  shift 441
+	UNSIGNED  shift 442
 	SIGNED  shift 75
 	LONG  shift 78
 	SHORT  shift 79
 	SMALL  shift 80
 	BOOLEAN  shift 317
-	ENUM  shift 440
+	ENUM  shift 441
 	IDENT  shift 310
-	.  reduce 259 (src line 2064)
+	.  reduce 259 (src line 2065)
 
-	switch_type_spec  goto 435
-	type_ident  goto 439
-	char_type  goto 437
-	boolean_type  goto 438
-	primitive_integer_type  goto 436
+	switch_type_spec  goto 436
+	type_ident  goto 440
+	char_type  goto 438
+	boolean_type  goto 439
+	primitive_integer_type  goto 437
 	signed_integer  goto 72
 	ms_integer  goto 74
 	unsigned_integer  goto 73
@@ -2934,9 +2935,9 @@ state 266
 	integer_size  goto 76
 
 state 267
-	range_attribute:  RANGE range_declarator.    (347)
+	range_attribute:  RANGE range_declarator.    (348)
 
-	.  reduce 347 (src line 2662)
+	.  reduce 348 (src line 2667)
 
 
 state 268
@@ -2948,13 +2949,13 @@ state 268
 	IDENT  shift 227
 	'+'  shift 221
 	'-'  shift 222
-	'*'  shift 445
+	'*'  shift 446
 	'('  shift 229
 	'~'  shift 223
 	'!'  shift 224
 	.  error
 
-	integer_const_exp  goto 442
+	integer_const_exp  goto 443
 	conditional_exp  goto 208
 	logical_or_exp  goto 209
 	logical_and_exp  goto 210
@@ -2968,19 +2969,19 @@ state 268
 	multiplicative_exp  goto 218
 	unary_exp  goto 219
 	primary_exp  goto 220
-	array_bound_pair  goto 443
-	array_bound  goto 444
+	array_bound_pair  goto 444
+	array_bound  goto 445
 
 state 269
 	import_list:  import_list ',' import_name.    (141)
 
-	.  reduce 141 (src line 1199)
+	.  reduce 141 (src line 1200)
 
 
 state 270
 	interface:  interface_header '{' interface_body '}'.    (49)
 
-	.  reduce 49 (src line 725)
+	.  reduce 49 (src line 726)
 
 
 state 271
@@ -2994,11 +2995,11 @@ state 271
 	UNION  shift 33
 	PRAGMA_DEFINE  shift 25
 	PRAGMA_CPP_QUOTE  shift 26
-	'}'  reduce 128 (src line 1094)
+	'}'  reduce 128 (src line 1095)
 	'['  shift 37
-	.  reduce 55 (src line 755)
+	.  reduce 55 (src line 756)
 
-	interface_component  goto 446
+	interface_component  goto 447
 	export  goto 274
 	op_declarator  goto 275
 	const_declarator  goto 14
@@ -3017,25 +3018,25 @@ state 271
 state 272
 	import:  import import1.    (132)
 
-	.  reduce 132 (src line 1145)
+	.  reduce 132 (src line 1146)
 
 
 state 273
 	interface_component1:  interface_component.    (129)
 
-	.  reduce 129 (src line 1109)
+	.  reduce 129 (src line 1110)
 
 
 state 274
 	interface_component:  export.    (134)
 
-	.  reduce 134 (src line 1163)
+	.  reduce 134 (src line 1164)
 
 
 state 275
 	interface_component:  op_declarator.';' 
 
-	';'  shift 447
+	';'  shift 448
 	.  error
 
 
@@ -3064,7 +3065,7 @@ state 276
 	TYPEDEF  shift 64
 	WCHAR_T  shift 321
 	IDENT  shift 310
-	.  reduce 259 (src line 2064)
+	.  reduce 259 (src line 2065)
 
 	simple_type_spec  goto 296
 	type_ident  goto 299
@@ -3089,38 +3090,38 @@ state 276
 state 277
 	coclass:  coclass_header '{' coclass_member_list '}'.    (25)
 
-	.  reduce 25 (src line 582)
+	.  reduce 25 (src line 583)
 
 
 state 278
 	coclass_member_list:  coclass_member_list coclass_member.    (28)
 
-	.  reduce 28 (src line 598)
+	.  reduce 28 (src line 599)
 
 
 state 279
 	coclass_member:  coclass_attributes0 coclass_type_spec.IDENT ';' 
 
-	IDENT  shift 448
+	IDENT  shift 449
 	.  error
 
 
 state 280
 	coclass_type_spec:  INTERFACE.    (30)
 
-	.  reduce 30 (src line 610)
+	.  reduce 30 (src line 611)
 
 
 state 281
 	coclass_type_spec:  DISPINTERFACE.    (31)
 
-	.  reduce 31 (src line 614)
+	.  reduce 31 (src line 615)
 
 
 state 282
 	coclass_type_spec:  IDENT.    (32)
 
-	.  reduce 32 (src line 618)
+	.  reduce 32 (src line 619)
 
 
 state 283
@@ -3128,39 +3129,39 @@ state 283
 	coclass_attribute_list:  coclass_attribute_list.',' coclass_attribute 
 	comma: .    (326)
 
-	','  shift 450
-	.  reduce 326 (src line 2528)
+	','  shift 451
+	.  reduce 326 (src line 2529)
 
-	comma  goto 449
+	comma  goto 450
 
 state 284
 	coclass_attribute_list:  coclass_attribute.    (35)
 
-	.  reduce 35 (src line 634)
+	.  reduce 35 (src line 635)
 
 
 state 285
 	coclass_attribute:  DEFAULT.    (37)
 
-	.  reduce 37 (src line 655)
+	.  reduce 37 (src line 656)
 
 
 state 286
 	coclass_attribute:  SOURCE.    (38)
 
-	.  reduce 38 (src line 659)
+	.  reduce 38 (src line 660)
 
 
 state 287
 	dispinterface:  dispinterface_header '{' dispinterface_body '}'.    (39)
 
-	.  reduce 39 (src line 665)
+	.  reduce 39 (src line 666)
 
 
 state 288
 	dispinterface_body:  dispinterface_body dispinterface_component.    (42)
 
-	.  reduce 42 (src line 684)
+	.  reduce 42 (src line 685)
 
 
 state 289
@@ -3168,16 +3169,16 @@ state 289
 	property_list: .    (45)
 	attributes0: .    (55)
 
-	METHODS  reduce 45 (src line 705)
-	PROPERTIES  reduce 45 (src line 705)
-	'}'  reduce 45 (src line 705)
+	METHODS  reduce 45 (src line 706)
+	PROPERTIES  reduce 45 (src line 706)
+	'}'  reduce 45 (src line 706)
 	'['  shift 37
-	.  reduce 55 (src line 755)
+	.  reduce 55 (src line 756)
 
 	attributes0  goto 375
 	attributes1  goto 30
-	member_list  goto 452
-	property_list  goto 451
+	member_list  goto 453
+	property_list  goto 452
 	member  goto 373
 	field_declarator  goto 374
 
@@ -3186,173 +3187,173 @@ state 290
 	attributes0: .    (55)
 
 	'['  shift 37
-	.  reduce 55 (src line 755)
+	.  reduce 55 (src line 756)
 
-	method_list  goto 453
-	op_declarator  goto 454
+	method_list  goto 454
+	op_declarator  goto 455
 	attributes0  goto 179
 	attributes1  goto 30
 
 state 291
 	importlib:  IMPORTLIB '(' string_literal ')'.    (18)
 
-	.  reduce 18 (src line 542)
+	.  reduce 18 (src line 543)
 
 
 state 292
 	library:  library_header '{' library_body '}'.    (15)
 
-	.  reduce 15 (src line 523)
+	.  reduce 15 (src line 524)
 
 
 state 293
 	module:  module_header '{' module_member_list '}'.    (19)
 
-	.  reduce 19 (src line 548)
+	.  reduce 19 (src line 549)
 
 
 state 294
 	module_member_list:  module_member_list module_member.';' 
 
-	';'  shift 455
+	';'  shift 456
 	.  error
 
 
 state 295
 	module_member_list:  module_member ';'.    (21)
 
-	.  reduce 21 (src line 560)
+	.  reduce 21 (src line 561)
 
 
 state 296
 	op_declarator:  attributes0 simple_type_spec.IDENT '(' param_declarators1 ')' 
 	op_declarator:  attributes0 simple_type_spec.IDENT '(' void ')' 
 
-	IDENT  shift 456
+	IDENT  shift 457
 	.  error
 
 
 state 297
 	simple_type_spec:  base_type_spec.    (205)
 
-	.  reduce 205 (src line 1705)
+	.  reduce 205 (src line 1706)
 
 
 state 298
 	simple_type_spec:  predefined_type_spec.    (206)
 
-	.  reduce 206 (src line 1709)
+	.  reduce 206 (src line 1710)
 
 
 state 299
 	simple_type_spec:  type_ident.    (207)
 
-	.  reduce 207 (src line 1713)
+	.  reduce 207 (src line 1714)
 
 
 state 300
 	base_type_spec:  floating_pt_type.    (222)
 
-	.  reduce 222 (src line 1812)
+	.  reduce 222 (src line 1813)
 
 
 state 301
 	base_type_spec:  integer_type.    (223)
 
-	.  reduce 223 (src line 1816)
+	.  reduce 223 (src line 1817)
 
 
 state 302
 	base_type_spec:  char_type.    (224)
 
-	.  reduce 224 (src line 1820)
+	.  reduce 224 (src line 1821)
 
 
 state 303
 	base_type_spec:  boolean_type.    (225)
 
-	.  reduce 225 (src line 1824)
+	.  reduce 225 (src line 1825)
 
 
 state 304
 	base_type_spec:  byte_type.    (226)
 
-	.  reduce 226 (src line 1828)
+	.  reduce 226 (src line 1829)
 
 
 state 305
 	base_type_spec:  void_type.    (227)
 
-	.  reduce 227 (src line 1832)
+	.  reduce 227 (src line 1833)
 
 
 state 306
 	base_type_spec:  handle_type.    (228)
 
-	.  reduce 228 (src line 1836)
+	.  reduce 228 (src line 1837)
 
 
 state 307
 	base_type_spec:  wchar_type.    (229)
 
-	.  reduce 229 (src line 1841)
+	.  reduce 229 (src line 1842)
 
 
 state 308
-	predefined_type_spec:  ERROR_STATUS_T.    (373)
+	predefined_type_spec:  ERROR_STATUS_T.    (374)
 
-	.  reduce 373 (src line 2844)
+	.  reduce 374 (src line 2849)
 
 
 state 309
-	predefined_type_spec:  international_character_type.    (374)
+	predefined_type_spec:  international_character_type.    (375)
 
-	.  reduce 374 (src line 2848)
+	.  reduce 375 (src line 2853)
 
 
 state 310
 	type_ident:  IDENT.    (208)
 
-	.  reduce 208 (src line 1719)
+	.  reduce 208 (src line 1720)
 
 
 state 311
 	floating_pt_type:  FLOAT.    (230)
 
-	.  reduce 230 (src line 1848)
+	.  reduce 230 (src line 1849)
 
 
 state 312
 	floating_pt_type:  DOUBLE.    (231)
 
-	.  reduce 231 (src line 1852)
+	.  reduce 231 (src line 1853)
 
 
 state 313
 	integer_type:  primitive_integer_type.    (232)
 
-	.  reduce 232 (src line 1858)
+	.  reduce 232 (src line 1859)
 
 
 state 314
 	integer_type:  HYPER.unsigned int 
 	unsigned: .    (257)
 
-	UNSIGNED  shift 458
-	.  reduce 257 (src line 2054)
+	UNSIGNED  shift 459
+	.  reduce 257 (src line 2055)
 
-	unsigned  goto 457
+	unsigned  goto 458
 
 state 315
 	integer_type:  UNSIGNED.HYPER int 
 	unsigned_integer:  UNSIGNED.integer_size int 
 	sign:  UNSIGNED.    (260)
 
-	HYPER  shift 459
+	HYPER  shift 460
 	LONG  shift 78
 	SHORT  shift 79
 	SMALL  shift 80
-	.  reduce 260 (src line 2068)
+	.  reduce 260 (src line 2069)
 
 	integer_size  goto 189
 
@@ -3366,7 +3367,7 @@ state 316
 	char_type:  sign.CHAR 
 
 	INT  shift 195
-	CHAR  shift 460
+	CHAR  shift 461
 	INT3264  shift 199
 	INT8  shift 196
 	INT16  shift 197
@@ -3378,85 +3379,85 @@ state 316
 state 317
 	boolean_type:  BOOLEAN.    (253)
 
-	.  reduce 253 (src line 2030)
+	.  reduce 253 (src line 2031)
 
 
 state 318
 	byte_type:  BYTE.    (254)
 
-	.  reduce 254 (src line 2036)
+	.  reduce 254 (src line 2037)
 
 
 state 319
 	void_type:  VOID.    (255)
 
-	.  reduce 255 (src line 2042)
+	.  reduce 255 (src line 2043)
 
 
 state 320
 	handle_type:  HANDLE_T.    (256)
 
-	.  reduce 256 (src line 2048)
+	.  reduce 256 (src line 2049)
 
 
 state 321
 	wchar_type:  WCHAR_T.    (252)
 
-	.  reduce 252 (src line 2023)
+	.  reduce 252 (src line 2024)
 
 
 state 322
-	international_character_type:  ISO_LATIN_1.    (375)
+	international_character_type:  ISO_LATIN_1.    (376)
 
-	.  reduce 375 (src line 2863)
+	.  reduce 376 (src line 2868)
 
 
 state 323
-	international_character_type:  ISO_MULTILINGUAL.    (376)
+	international_character_type:  ISO_MULTILINGUAL.    (377)
 
-	.  reduce 376 (src line 2867)
+	.  reduce 377 (src line 2872)
 
 
 state 324
-	international_character_type:  ISO_UCS.    (377)
+	international_character_type:  ISO_UCS.    (378)
 
-	.  reduce 377 (src line 2871)
+	.  reduce 378 (src line 2876)
 
 
 state 325
 	interface_header:  attributes0 INTERFACE IDENT interface_base.    (52)
 
-	.  reduce 52 (src line 739)
+	.  reduce 52 (src line 740)
 
 
 state 326
 	interface_base:  ':'.IDENT 
 
-	IDENT  shift 461
+	IDENT  shift 462
 	.  error
 
 
 state 327
 	type_declarator:  attributes0 TYPEDEF attributes0 type_spec.declarators 
 	declarators: .    (211)
-	pointer_opt0: .    (354)
+	pointer_opt0: .    (355)
 
-	'*'  shift 466
-	';'  reduce 211 (src line 1742)
-	','  reduce 211 (src line 1742)
-	.  reduce 354 (src line 2716)
+	'*'  shift 467
+	';'  reduce 211 (src line 1743)
+	','  reduce 211 (src line 1743)
+	.  reduce 355 (src line 2721)
 
-	declarator  goto 463
-	declarators  goto 462
-	pointer_opt  goto 465
-	pointer_opt0  goto 464
+	declarator  goto 464
+	declarators  goto 463
+	pointer_opt  goto 466
+	pointer_opt0  goto 465
 
 state 328
 	type_spec:  simple_type_spec.    (201)
 	type_spec:  simple_type_spec.CONST 
 
-	CONST  shift 467
-	.  reduce 201 (src line 1687)
+	CONST  shift 468
+	.  reduce 201 (src line 1688)
 
 
 state 329
@@ -3481,9 +3482,9 @@ state 329
 	ISO_UCS  shift 324
 	WCHAR_T  shift 321
 	IDENT  shift 310
-	.  reduce 259 (src line 2064)
+	.  reduce 259 (src line 2065)
 
-	simple_type_spec  goto 468
+	simple_type_spec  goto 469
 	type_ident  goto 299
 	predefined_type_spec  goto 298
 	base_type_spec  goto 297
@@ -3506,37 +3507,37 @@ state 329
 state 330
 	type_spec:  constructed_type_spec.    (204)
 
-	.  reduce 204 (src line 1699)
+	.  reduce 204 (src line 1700)
 
 
 state 331
 	constructed_type_spec:  struct_type.    (266)
 
-	.  reduce 266 (src line 2087)
+	.  reduce 266 (src line 2088)
 
 
 state 332
 	constructed_type_spec:  union_type.    (267)
 
-	.  reduce 267 (src line 2091)
+	.  reduce 267 (src line 2092)
 
 
 state 333
 	constructed_type_spec:  enumeration_type.    (268)
 
-	.  reduce 268 (src line 2095)
+	.  reduce 268 (src line 2096)
 
 
 state 334
 	constructed_type_spec:  tagged_declarator.    (269)
 
-	.  reduce 269 (src line 2099)
+	.  reduce 269 (src line 2100)
 
 
 state 335
 	constructed_type_spec:  pipe_type.    (270)
 
-	.  reduce 270 (src line 2103)
+	.  reduce 270 (src line 2104)
 
 
 state 336
@@ -3545,7 +3546,7 @@ state 336
 	tagged_struct:  STRUCT.tag '{' member_list '}' 
 
 	IDENT  shift 85
-	'{'  shift 469
+	'{'  shift 470
 	.  error
 
 	tag  goto 84
@@ -3561,11 +3562,11 @@ state 337
 
 	SWITCH  shift 235
 	IDENT  shift 85
-	'{'  shift 471
+	'{'  shift 472
 	.  error
 
 	tag  goto 86
-	union_switch  goto 470
+	union_switch  goto 471
 
 state 338
 	enumeration_type:  ENUM.'{' enumeration1 comma '}' 
@@ -3573,7 +3574,7 @@ state 338
 	tagged_enumeration:  ENUM.tag '{' enumeration1 comma '}' 
 
 	IDENT  shift 85
-	'{'  shift 472
+	'{'  shift 473
 	.  error
 
 	tag  goto 87
@@ -3605,13 +3606,13 @@ state 339
 	UNION  shift 337
 	WCHAR_T  shift 321
 	IDENT  shift 310
-	.  reduce 259 (src line 2064)
+	.  reduce 259 (src line 2065)
 
 	struct_type  goto 331
 	union_type  goto 332
 	pipe_type  goto 335
 	enumeration_type  goto 333
-	type_spec  goto 473
+	type_spec  goto 474
 	tagged_struct  goto 32
 	tagged_struct_declarator  goto 27
 	constructed_type_spec  goto 330
@@ -3660,7 +3661,7 @@ state 340
 	.  error
 
 	string_literal  goto 203
-	const_exp  goto 474
+	const_exp  goto 475
 	integer_const_exp  goto 202
 	conditional_exp  goto 208
 	logical_or_exp  goto 209
@@ -3679,19 +3680,19 @@ state 340
 state 341
 	unsigned_integer:  UNSIGNED integer_size int.    (241)
 
-	.  reduce 241 (src line 1926)
+	.  reduce 241 (src line 1927)
 
 
 state 342
 	signed_integer:  SIGNED integer_size int.    (238)
 
-	.  reduce 238 (src line 1891)
+	.  reduce 238 (src line 1892)
 
 
 state 343
 	unsigned_integer:  integer_size UNSIGNED int.    (240)
 
-	.  reduce 240 (src line 1915)
+	.  reduce 240 (src line 1916)
 
 
 state 344
@@ -3708,7 +3709,7 @@ state 344
 	'!'  shift 224
 	.  error
 
-	integer_const_exp  goto 475
+	integer_const_exp  goto 476
 	conditional_exp  goto 208
 	logical_or_exp  goto 209
 	logical_and_exp  goto 210
@@ -3737,7 +3738,7 @@ state 345
 	'!'  shift 224
 	.  error
 
-	logical_and_exp  goto 476
+	logical_and_exp  goto 477
 	inclusive_or_exp  goto 211
 	exclusive_or_exp  goto 212
 	and_exp  goto 213
@@ -3763,7 +3764,7 @@ state 346
 	'!'  shift 224
 	.  error
 
-	inclusive_or_exp  goto 477
+	inclusive_or_exp  goto 478
 	exclusive_or_exp  goto 212
 	and_exp  goto 213
 	equality_exp  goto 214
@@ -3788,7 +3789,7 @@ state 347
 	'!'  shift 224
 	.  error
 
-	exclusive_or_exp  goto 478
+	exclusive_or_exp  goto 479
 	and_exp  goto 213
 	equality_exp  goto 214
 	relational_exp  goto 215
@@ -3812,7 +3813,7 @@ state 348
 	'!'  shift 224
 	.  error
 
-	and_exp  goto 479
+	and_exp  goto 480
 	equality_exp  goto 214
 	relational_exp  goto 215
 	shift_exp  goto 216
@@ -3835,7 +3836,7 @@ state 349
 	'!'  shift 224
 	.  error
 
-	equality_exp  goto 480
+	equality_exp  goto 481
 	relational_exp  goto 215
 	shift_exp  goto 216
 	additive_exp  goto 217
@@ -3857,7 +3858,7 @@ state 350
 	'!'  shift 224
 	.  error
 
-	relational_exp  goto 481
+	relational_exp  goto 482
 	shift_exp  goto 216
 	additive_exp  goto 217
 	multiplicative_exp  goto 218
@@ -3878,7 +3879,7 @@ state 351
 	'!'  shift 224
 	.  error
 
-	relational_exp  goto 482
+	relational_exp  goto 483
 	shift_exp  goto 216
 	additive_exp  goto 217
 	multiplicative_exp  goto 218
@@ -3899,7 +3900,7 @@ state 352
 	'!'  shift 224
 	.  error
 
-	shift_exp  goto 483
+	shift_exp  goto 484
 	additive_exp  goto 217
 	multiplicative_exp  goto 218
 	unary_exp  goto 219
@@ -3919,7 +3920,7 @@ state 353
 	'!'  shift 224
 	.  error
 
-	shift_exp  goto 484
+	shift_exp  goto 485
 	additive_exp  goto 217
 	multiplicative_exp  goto 218
 	unary_exp  goto 219
@@ -3939,7 +3940,7 @@ state 354
 	'!'  shift 224
 	.  error
 
-	shift_exp  goto 485
+	shift_exp  goto 486
 	additive_exp  goto 217
 	multiplicative_exp  goto 218
 	unary_exp  goto 219
@@ -3959,7 +3960,7 @@ state 355
 	'!'  shift 224
 	.  error
 
-	shift_exp  goto 486
+	shift_exp  goto 487
 	additive_exp  goto 217
 	multiplicative_exp  goto 218
 	unary_exp  goto 219
@@ -3979,7 +3980,7 @@ state 356
 	'!'  shift 224
 	.  error
 
-	additive_exp  goto 487
+	additive_exp  goto 488
 	multiplicative_exp  goto 218
 	unary_exp  goto 219
 	primary_exp  goto 220
@@ -3998,7 +3999,7 @@ state 357
 	'!'  shift 224
 	.  error
 
-	additive_exp  goto 488
+	additive_exp  goto 489
 	multiplicative_exp  goto 218
 	unary_exp  goto 219
 	primary_exp  goto 220
@@ -4017,7 +4018,7 @@ state 358
 	'!'  shift 224
 	.  error
 
-	multiplicative_exp  goto 489
+	multiplicative_exp  goto 490
 	unary_exp  goto 219
 	primary_exp  goto 220
 
@@ -4035,7 +4036,7 @@ state 359
 	'!'  shift 224
 	.  error
 
-	multiplicative_exp  goto 490
+	multiplicative_exp  goto 491
 	unary_exp  goto 219
 	primary_exp  goto 220
 
@@ -4053,7 +4054,7 @@ state 360
 	'!'  shift 224
 	.  error
 
-	unary_exp  goto 491
+	unary_exp  goto 492
 	primary_exp  goto 220
 
 state 361
@@ -4070,7 +4071,7 @@ state 361
 	'!'  shift 224
 	.  error
 
-	unary_exp  goto 492
+	unary_exp  goto 493
 	primary_exp  goto 220
 
 state 362
@@ -4087,31 +4088,31 @@ state 362
 	'!'  shift 224
 	.  error
 
-	unary_exp  goto 493
+	unary_exp  goto 494
 	primary_exp  goto 220
 
 state 363
 	unary_exp:  '+' primary_exp.    (191)
 
-	.  reduce 191 (src line 1595)
+	.  reduce 191 (src line 1596)
 
 
 state 364
 	unary_exp:  '-' primary_exp.    (192)
 
-	.  reduce 192 (src line 1604)
+	.  reduce 192 (src line 1605)
 
 
 state 365
 	unary_exp:  '~' primary_exp.    (193)
 
-	.  reduce 193 (src line 1613)
+	.  reduce 193 (src line 1614)
 
 
 state 366
 	unary_exp:  '!' primary_exp.    (194)
 
-	.  reduce 194 (src line 1622)
+	.  reduce 194 (src line 1623)
 
 
 state 367
@@ -4141,13 +4142,13 @@ state 367
 	UNION  shift 337
 	WCHAR_T  shift 321
 	IDENT  shift 310
-	.  reduce 259 (src line 2064)
+	.  reduce 259 (src line 2065)
 
 	struct_type  goto 331
 	union_type  goto 332
 	pipe_type  goto 335
 	enumeration_type  goto 333
-	type_spec  goto 494
+	type_spec  goto 495
 	tagged_struct  goto 32
 	tagged_struct_declarator  goto 27
 	constructed_type_spec  goto 330
@@ -4179,26 +4180,26 @@ state 367
 state 368
 	primary_exp:  '*' IDENT.    (198)
 
-	.  reduce 198 (src line 1654)
+	.  reduce 198 (src line 1655)
 
 
 state 369
 	primary_exp:  '(' const_exp.')' 
 
-	')'  shift 495
+	')'  shift 496
 	.  error
 
 
 state 370
 	pragma_declarator:  PRAGMA_CPP_QUOTE '(' string_literal ')'.    (145)
 
-	.  reduce 145 (src line 1249)
+	.  reduce 145 (src line 1250)
 
 
 state 371
 	attributes1:  attributes1 '[' attributes_list comma.']' 
 
-	']'  shift 496
+	']'  shift 497
 	.  error
 
 
@@ -4207,25 +4208,25 @@ state 372
 	member_list:  member_list.member 
 	attributes0: .    (55)
 
-	'}'  shift 497
+	'}'  shift 498
 	'['  shift 37
-	.  reduce 55 (src line 755)
+	.  reduce 55 (src line 756)
 
 	attributes0  goto 375
 	attributes1  goto 30
-	member  goto 498
+	member  goto 499
 	field_declarator  goto 374
 
 state 373
 	member_list:  member.    (276)
 
-	.  reduce 276 (src line 2154)
+	.  reduce 276 (src line 2155)
 
 
 state 374
 	member:  field_declarator.';' 
 
-	';'  shift 499
+	';'  shift 500
 	.  error
 
 
@@ -4256,13 +4257,13 @@ state 375
 	UNION  shift 337
 	WCHAR_T  shift 321
 	IDENT  shift 310
-	.  reduce 259 (src line 2064)
+	.  reduce 259 (src line 2065)
 
 	struct_type  goto 331
 	union_type  goto 332
 	pipe_type  goto 335
 	enumeration_type  goto 333
-	type_spec  goto 500
+	type_spec  goto 501
 	tagged_struct  goto 32
 	tagged_struct_declarator  goto 27
 	constructed_type_spec  goto 330
@@ -4294,25 +4295,25 @@ state 375
 state 376
 	tagged_union:  UNION tag union_switch union_name.'{' union_body '}' 
 
-	'{'  shift 501
+	'{'  shift 502
 	.  error
 
 
 state 377
 	union_name:  IDENT.    (297)
 
-	.  reduce 297 (src line 2314)
+	.  reduce 297 (src line 2315)
 
 
 state 378
 	tagged_union:  UNION tag '{' union_body_n_e.'}' 
 	union_body_n_e:  union_body_n_e.union_case_n_e 
 
-	'}'  shift 502
-	'['  shift 504
+	'}'  shift 503
+	'['  shift 505
 	.  error
 
-	union_case_n_e  goto 503
+	union_case_n_e  goto 504
 	union_case_label_n_e  goto 382
 	default_case_n_e  goto 383
 
@@ -4322,25 +4323,25 @@ state 379
 	attributes0: .    (55)
 
 	';'  shift 384
-	'}'  shift 505
+	'}'  shift 506
 	'['  shift 37
-	.  reduce 55 (src line 755)
+	.  reduce 55 (src line 756)
 
 	attributes0  goto 375
 	attributes1  goto 30
 	field_declarator  goto 385
-	union_arm  goto 506
+	union_arm  goto 507
 
 state 380
 	union_body_n_e:  union_case_n_e.    (302)
 
-	.  reduce 302 (src line 2340)
+	.  reduce 302 (src line 2341)
 
 
 state 381
 	union_body_c:  union_arm.    (300)
 
-	.  reduce 300 (src line 2330)
+	.  reduce 300 (src line 2331)
 
 
 state 382
@@ -4349,29 +4350,29 @@ state 382
 
 	';'  shift 384
 	'['  shift 37
-	.  reduce 55 (src line 755)
+	.  reduce 55 (src line 756)
 
 	attributes0  goto 375
 	attributes1  goto 30
 	field_declarator  goto 385
-	union_arm  goto 507
+	union_arm  goto 508
 
 state 383
 	union_case_n_e:  default_case_n_e.    (309)
 
-	.  reduce 309 (src line 2382)
+	.  reduce 309 (src line 2383)
 
 
 state 384
 	union_arm:  ';'.    (316)
 
-	.  reduce 316 (src line 2423)
+	.  reduce 316 (src line 2424)
 
 
 state 385
 	union_arm:  field_declarator.';' 
 
-	';'  shift 508
+	';'  shift 509
 	.  error
 
 
@@ -4396,8 +4397,8 @@ state 386
 	POINTER_PTR  shift 150
 	IN  shift 154
 	OUT  shift 155
-	CASE  shift 509
-	DEFAULT  shift 510
+	CASE  shift 510
+	DEFAULT  shift 511
 	SWITCH_TYPE  shift 156
 	TRANSMIT_AS  shift 103
 	HANDLE  shift 105
@@ -4459,21 +4460,21 @@ state 387
 	union_switch:  SWITCH '('.switch_type_spec IDENT ')' 
 	sign: .    (259)
 
-	UNSIGNED  shift 441
+	UNSIGNED  shift 442
 	SIGNED  shift 75
 	LONG  shift 78
 	SHORT  shift 79
 	SMALL  shift 80
 	BOOLEAN  shift 317
-	ENUM  shift 440
+	ENUM  shift 441
 	IDENT  shift 310
-	.  reduce 259 (src line 2064)
+	.  reduce 259 (src line 2065)
 
-	switch_type_spec  goto 511
-	type_ident  goto 439
-	char_type  goto 437
-	boolean_type  goto 438
-	primitive_integer_type  goto 436
+	switch_type_spec  goto 512
+	type_ident  goto 440
+	char_type  goto 438
+	boolean_type  goto 439
+	primitive_integer_type  goto 437
 	signed_integer  goto 72
 	ms_integer  goto 74
 	unsigned_integer  goto 73
@@ -4485,64 +4486,64 @@ state 388
 	enumeration1:  enumeration1.',' identifier_tag 
 	comma: .    (326)
 
-	','  shift 513
-	.  reduce 326 (src line 2528)
+	','  shift 514
+	.  reduce 326 (src line 2529)
 
-	comma  goto 512
+	comma  goto 513
 
 state 389
 	enumeration1:  identifier_tag.    (324)
 
-	.  reduce 324 (src line 2518)
+	.  reduce 324 (src line 2519)
 
 
 state 390
 	identifier_tag:  IDENT.    (328)
 	identifier_tag:  IDENT.'=' integer_const_exp 
 
-	'='  shift 514
-	.  reduce 328 (src line 2532)
+	'='  shift 515
+	.  reduce 328 (src line 2533)
 
 
 state 391
 	attributes1:  '[' attributes_list comma ']'.    (57)
 
-	.  reduce 57 (src line 765)
+	.  reduce 57 (src line 766)
 
 
 state 392
 	attributes_list:  attributes_list ',' attribute.    (60)
 
-	.  reduce 60 (src line 779)
+	.  reduce 60 (src line 780)
 
 
 state 393
 	attribute:  FIRST_IS '(' attr_var_list.')' 
 	attr_var_list:  attr_var_list.',' attr_var 
 
-	')'  shift 515
-	','  shift 516
+	')'  shift 516
+	','  shift 517
 	.  error
 
 
 state 394
-	attr_var_list:  attr_var.    (350)
+	attr_var_list:  attr_var.    (351)
 
-	.  reduce 350 (src line 2694)
+	.  reduce 351 (src line 2699)
 
 
 state 395
-	attr_var:  integer_const_exp.    (353)
+	attr_var:  integer_const_exp.    (354)
 
-	.  reduce 353 (src line 2710)
+	.  reduce 354 (src line 2715)
 
 
 state 396
 	attribute:  LAST_IS '(' attr_var_list.')' 
 	attr_var_list:  attr_var_list.',' attr_var 
 
-	')'  shift 517
-	','  shift 516
+	')'  shift 518
+	','  shift 517
 	.  error
 
 
@@ -4550,8 +4551,8 @@ state 397
 	attribute:  LENGTH_IS '(' attr_var_list.')' 
 	attr_var_list:  attr_var_list.',' attr_var 
 
-	')'  shift 518
-	','  shift 516
+	')'  shift 519
+	','  shift 517
 	.  error
 
 
@@ -4559,8 +4560,8 @@ state 398
 	attribute:  MIN_IS '(' attr_var_list.')' 
 	attr_var_list:  attr_var_list.',' attr_var 
 
-	')'  shift 519
-	','  shift 516
+	')'  shift 520
+	','  shift 517
 	.  error
 
 
@@ -4568,8 +4569,8 @@ state 399
 	attribute:  MAX_IS '(' attr_var_list.')' 
 	attr_var_list:  attr_var_list.',' attr_var 
 
-	')'  shift 520
-	','  shift 516
+	')'  shift 521
+	','  shift 517
 	.  error
 
 
@@ -4577,8 +4578,8 @@ state 400
 	attribute:  SIZE_IS '(' attr_var_list.')' 
 	attr_var_list:  attr_var_list.',' attr_var 
 
-	')'  shift 521
-	','  shift 516
+	')'  shift 522
+	','  shift 517
 	.  error
 
 
@@ -4587,157 +4588,154 @@ state 401
 	primary_exp:  '*'.IDENT 
 
 	IDENT  shift 368
-	')'  shift 522
+	')'  shift 523
 	.  error
 
 
 state 402
 	attribute:  GOEXT_DEFAULT_NULL '(' attr_var.')' 
 
-	')'  shift 523
+	')'  shift 524
 	.  error
 
 
 state 403
 	attribute:  FORMAT '(' format_attribute.')' 
 
-	')'  shift 524
+	')'  shift 525
 	.  error
 
 
 state 404
 	format_attribute:  FORMAT_UTF8.    (340)
 
-	.  reduce 340 (src line 2630)
+	.  reduce 340 (src line 2631)
 
 
 state 405
 	format_attribute:  FORMAT_NULL_TERMINATED.    (341)
 
-	.  reduce 341 (src line 2634)
+	.  reduce 341 (src line 2635)
 
 
 state 406
 	format_attribute:  FORMAT_MULTI_SIZE.    (342)
 
-	.  reduce 342 (src line 2638)
+	.  reduce 342 (src line 2639)
 
 
 state 407
 	format_attribute:  FORMAT_RUNE.    (343)
 
-	.  reduce 343 (src line 2642)
+	.  reduce 343 (src line 2643)
 
 
 state 408
 	format_attribute:  FORMAT_HEX.    (344)
 
-	.  reduce 344 (src line 2646)
+	.  reduce 344 (src line 2647)
 
 
 state 409
 	format_attribute:  FORMAT_PRESERVE_NULL.    (345)
 
-	.  reduce 345 (src line 2650)
+	.  reduce 345 (src line 2651)
 
 
 state 410
-	attribute:  TRANSMIT_AS '(' xmit_type.')' 
+	format_attribute:  FORMAT_LITTLE_ENDIAN.    (346)
 
-	')'  shift 525
-	.  error
+	.  reduce 346 (src line 2655)
 
 
 state 411
-	xmit_type:  simple_type_spec.    (346)
-
-	.  reduce 346 (src line 2656)
-
-
-state 412
-	attribute:  VERSION '(' version.')' 
+	attribute:  TRANSMIT_AS '(' xmit_type.')' 
 
 	')'  shift 526
 	.  error
 
 
+state 412
+	xmit_type:  simple_type_spec.    (347)
+
+	.  reduce 347 (src line 2661)
+
+
 state 413
-	version:  INT_LITERAL.    (120)
-	version:  INT_LITERAL.'.' INT_LITERAL 
+	attribute:  VERSION '(' version.')' 
 
-	'.'  shift 527
-	.  reduce 120 (src line 1052)
-
-
-state 414
-	attribute:  ENDPOINT '(' port_spec1.')' 
-	port_spec1:  port_spec1.',' port_spec 
-
-	')'  shift 528
-	','  shift 529
+	')'  shift 527
 	.  error
 
 
-state 415
-	port_spec1:  port_spec.    (122)
+state 414
+	version:  INT_LITERAL.    (120)
+	version:  INT_LITERAL.'.' INT_LITERAL 
 
-	.  reduce 122 (src line 1062)
+	'.'  shift 528
+	.  reduce 120 (src line 1053)
+
+
+state 415
+	attribute:  ENDPOINT '(' port_spec1.')' 
+	port_spec1:  port_spec1.',' port_spec 
+
+	')'  shift 529
+	','  shift 530
+	.  error
 
 
 state 416
+	port_spec1:  port_spec.    (122)
+
+	.  reduce 122 (src line 1063)
+
+
+state 417
 	port_spec:  string_literal.    (126)
 	string_literal:  string_literal.STRING_LITERAL 
 
 	STRING_LITERAL  shift 160
-	.  reduce 126 (src line 1082)
-
-
-state 417
-	attribute:  EXCEPTIONS '(' excep_name1.')' 
-	excep_name1:  excep_name1.',' excep_name 
-
-	')'  shift 530
-	','  shift 531
-	.  error
+	.  reduce 126 (src line 1083)
 
 
 state 418
-	excep_name1:  excep_name.    (124)
+	attribute:  EXCEPTIONS '(' excep_name1.')' 
+	excep_name1:  excep_name1.',' excep_name 
 
-	.  reduce 124 (src line 1072)
-
-
-state 419
-	excep_name:  IDENT.    (127)
-
-	.  reduce 127 (src line 1088)
-
-
-state 420
-	attribute:  POINTER_DEFAULT '(' ptr_attr.')' 
-
-	')'  shift 532
+	')'  shift 531
+	','  shift 532
 	.  error
 
 
+state 419
+	excep_name1:  excep_name.    (124)
+
+	.  reduce 124 (src line 1073)
+
+
+state 420
+	excep_name:  IDENT.    (127)
+
+	.  reduce 127 (src line 1089)
+
+
 state 421
-	attribute:  IID_IS '(' attr_var.')' 
+	attribute:  POINTER_DEFAULT '(' ptr_attr.')' 
 
 	')'  shift 533
 	.  error
 
 
 state 422
-	attribute:  HELP_STRING '(' string_literal.')' 
-	string_literal:  string_literal.STRING_LITERAL 
+	attribute:  IID_IS '(' attr_var.')' 
 
-	STRING_LITERAL  shift 160
 	')'  shift 534
 	.  error
 
 
 state 423
-	attribute:  HELP_CONTEXT '(' string_literal.')' 
+	attribute:  HELP_STRING '(' string_literal.')' 
 	string_literal:  string_literal.STRING_LITERAL 
 
 	STRING_LITERAL  shift 160
@@ -4746,7 +4744,7 @@ state 423
 
 
 state 424
-	attribute:  DLLNAME '(' string_literal.')' 
+	attribute:  HELP_CONTEXT '(' string_literal.')' 
 	string_literal:  string_literal.STRING_LITERAL 
 
 	STRING_LITERAL  shift 160
@@ -4755,7 +4753,7 @@ state 424
 
 
 state 425
-	attribute:  DOC_STRING '(' string_literal.')' 
+	attribute:  DLLNAME '(' string_literal.')' 
 	string_literal:  string_literal.STRING_LITERAL 
 
 	STRING_LITERAL  shift 160
@@ -4764,445 +4762,454 @@ state 425
 
 
 state 426
-	attribute:  ID '(' integer_const_exp.')' 
+	attribute:  DOC_STRING '(' string_literal.')' 
+	string_literal:  string_literal.STRING_LITERAL 
 
+	STRING_LITERAL  shift 160
 	')'  shift 538
 	.  error
 
 
 state 427
-	attribute:  DEFAULT_VALUE '(' const_exp.')' 
+	attribute:  ID '(' integer_const_exp.')' 
 
 	')'  shift 539
 	.  error
 
 
 state 428
-	attribute:  ANNOTATION '(' string_literal.')' 
-	string_literal:  string_literal.STRING_LITERAL 
+	attribute:  DEFAULT_VALUE '(' const_exp.')' 
 
-	STRING_LITERAL  shift 160
 	')'  shift 540
 	.  error
 
 
 state 429
-	attribute:  CALL_AS '(' IDENT.')' 
+	attribute:  ANNOTATION '(' string_literal.')' 
+	string_literal:  string_literal.STRING_LITERAL 
 
+	STRING_LITERAL  shift 160
 	')'  shift 541
 	.  error
 
 
 state 430
-	attribute:  WIRE_MARSHAL '(' IDENT.')' 
+	attribute:  CALL_AS '(' IDENT.')' 
 
 	')'  shift 542
 	.  error
 
 
 state 431
-	attribute:  SAFEARRAY '(' type_spec.')' 
+	attribute:  WIRE_MARSHAL '(' IDENT.')' 
 
 	')'  shift 543
 	.  error
 
 
 state 432
-	attribute:  PAD '(' INT_LITERAL.')' 
+	attribute:  SAFEARRAY '(' type_spec.')' 
 
 	')'  shift 544
 	.  error
 
 
 state 433
-	attribute:  GOEXT_LAYOUT '(' field_declarator.')' 
+	attribute:  PAD '(' INT_LITERAL.')' 
 
 	')'  shift 545
 	.  error
 
 
 state 434
-	union_instance_switch_attr:  SWITCH_IS '(' attr_var.')' 
+	attribute:  GOEXT_LAYOUT '(' field_declarator.')' 
 
 	')'  shift 546
 	.  error
 
 
 state 435
-	union_type_switch_attr:  SWITCH_TYPE '(' switch_type_spec.')' 
+	union_instance_switch_attr:  SWITCH_IS '(' attr_var.')' 
 
 	')'  shift 547
 	.  error
 
 
 state 436
-	switch_type_spec:  primitive_integer_type.    (288)
+	union_type_switch_attr:  SWITCH_TYPE '(' switch_type_spec.')' 
 
-	.  reduce 288 (src line 2242)
+	')'  shift 548
+	.  error
 
 
 state 437
-	switch_type_spec:  char_type.    (289)
+	switch_type_spec:  primitive_integer_type.    (288)
 
-	.  reduce 289 (src line 2246)
+	.  reduce 288 (src line 2243)
 
 
 state 438
-	switch_type_spec:  boolean_type.    (290)
+	switch_type_spec:  char_type.    (289)
 
-	.  reduce 290 (src line 2250)
+	.  reduce 289 (src line 2247)
 
 
 state 439
-	switch_type_spec:  type_ident.    (291)
+	switch_type_spec:  boolean_type.    (290)
 
-	.  reduce 291 (src line 2254)
+	.  reduce 290 (src line 2251)
 
 
 state 440
+	switch_type_spec:  type_ident.    (291)
+
+	.  reduce 291 (src line 2255)
+
+
+state 441
 	switch_type_spec:  ENUM.tag 
 
 	IDENT  shift 85
 	.  error
 
-	tag  goto 548
+	tag  goto 549
 
-state 441
+state 442
 	unsigned_integer:  UNSIGNED.integer_size int 
 	sign:  UNSIGNED.    (260)
 
 	LONG  shift 78
 	SHORT  shift 79
 	SMALL  shift 80
-	.  reduce 260 (src line 2068)
+	.  reduce 260 (src line 2069)
 
 	integer_size  goto 189
 
-state 442
+state 443
 	array_bound:  integer_const_exp.    (337)
 	range_declarator:  '(' integer_const_exp.',' integer_const_exp ')' 
 
-	','  shift 549
-	.  reduce 337 (src line 2605)
-
-
-state 443
-	range_declarator:  '(' array_bound_pair.')' 
-
-	')'  shift 550
-	.  error
+	','  shift 550
+	.  reduce 337 (src line 2606)
 
 
 state 444
-	array_bound_pair:  array_bound.RNG array_bound 
+	range_declarator:  '(' array_bound_pair.')' 
 
-	RNG  shift 551
+	')'  shift 551
 	.  error
 
 
 state 445
+	array_bound_pair:  array_bound.RNG array_bound 
+
+	RNG  shift 552
+	.  error
+
+
+state 446
 	primary_exp:  '*'.IDENT 
 	array_bound:  '*'.    (336)
 
 	IDENT  shift 368
-	.  reduce 336 (src line 2601)
-
-
-state 446
-	interface_component1:  interface_component1 interface_component.    (130)
-
-	.  reduce 130 (src line 1120)
+	.  reduce 336 (src line 2602)
 
 
 state 447
-	interface_component:  op_declarator ';'.    (135)
+	interface_component1:  interface_component1 interface_component.    (130)
 
-	.  reduce 135 (src line 1171)
+	.  reduce 130 (src line 1121)
 
 
 state 448
-	coclass_member:  coclass_attributes0 coclass_type_spec IDENT.';' 
+	interface_component:  op_declarator ';'.    (135)
 
-	';'  shift 552
-	.  error
+	.  reduce 135 (src line 1172)
 
 
 state 449
-	coclass_attributes0:  '[' coclass_attribute_list comma.']' 
+	coclass_member:  coclass_attributes0 coclass_type_spec IDENT.';' 
 
-	']'  shift 553
+	';'  shift 553
 	.  error
 
 
 state 450
+	coclass_attributes0:  '[' coclass_attribute_list comma.']' 
+
+	']'  shift 554
+	.  error
+
+
+state 451
 	coclass_attribute_list:  coclass_attribute_list ','.coclass_attribute 
 	comma:  ','.    (327)
 
 	DEFAULT  shift 285
 	SOURCE  shift 286
-	.  reduce 327 (src line 2529)
+	.  reduce 327 (src line 2530)
 
-	coclass_attribute  goto 554
-
-state 451
-	dispinterface_component:  PROPERTIES ':' property_list.    (43)
-
-	.  reduce 43 (src line 695)
-
+	coclass_attribute  goto 555
 
 state 452
+	dispinterface_component:  PROPERTIES ':' property_list.    (43)
+
+	.  reduce 43 (src line 696)
+
+
+state 453
 	property_list:  member_list.    (46)
 	member_list:  member_list.member 
 	attributes0: .    (55)
 
-	METHODS  reduce 46 (src line 709)
-	PROPERTIES  reduce 46 (src line 709)
-	'}'  reduce 46 (src line 709)
+	METHODS  reduce 46 (src line 710)
+	PROPERTIES  reduce 46 (src line 710)
+	'}'  reduce 46 (src line 710)
 	'['  shift 37
-	.  reduce 55 (src line 755)
+	.  reduce 55 (src line 756)
 
 	attributes0  goto 375
 	attributes1  goto 30
-	member  goto 498
+	member  goto 499
 	field_declarator  goto 374
 
-state 453
+state 454
 	dispinterface_component:  METHODS ':' method_list.    (44)
 	method_list:  method_list.op_declarator ';' 
 	attributes0: .    (55)
 
-	METHODS  reduce 44 (src line 699)
-	PROPERTIES  reduce 44 (src line 699)
-	'}'  reduce 44 (src line 699)
+	METHODS  reduce 44 (src line 700)
+	PROPERTIES  reduce 44 (src line 700)
+	'}'  reduce 44 (src line 700)
 	'['  shift 37
-	.  reduce 55 (src line 755)
+	.  reduce 55 (src line 756)
 
-	op_declarator  goto 555
+	op_declarator  goto 556
 	attributes0  goto 179
 	attributes1  goto 30
 
-state 454
+state 455
 	method_list:  op_declarator.';' 
 
-	';'  shift 556
+	';'  shift 557
 	.  error
-
-
-state 455
-	module_member_list:  module_member_list module_member ';'.    (22)
-
-	.  reduce 22 (src line 565)
 
 
 state 456
-	op_declarator:  attributes0 simple_type_spec IDENT.'(' param_declarators1 ')' 
-	op_declarator:  attributes0 simple_type_spec IDENT.'(' void ')' 
+	module_member_list:  module_member_list module_member ';'.    (22)
 
-	'('  shift 557
-	.  error
+	.  reduce 22 (src line 566)
 
 
 state 457
+	op_declarator:  attributes0 simple_type_spec IDENT.'(' param_declarators1 ')' 
+	op_declarator:  attributes0 simple_type_spec IDENT.'(' void ')' 
+
+	'('  shift 558
+	.  error
+
+
+state 458
 	integer_type:  HYPER unsigned.int 
 	int: .    (264)
 
 	INT  shift 194
-	.  reduce 264 (src line 2082)
+	.  reduce 264 (src line 2083)
 
-	int  goto 558
-
-state 458
-	unsigned:  UNSIGNED.    (258)
-
-	.  reduce 258 (src line 2058)
-
+	int  goto 559
 
 state 459
+	unsigned:  UNSIGNED.    (258)
+
+	.  reduce 258 (src line 2059)
+
+
+state 460
 	integer_type:  UNSIGNED HYPER.int 
 	int: .    (264)
 
 	INT  shift 194
-	.  reduce 264 (src line 2082)
+	.  reduce 264 (src line 2083)
 
-	int  goto 559
-
-state 460
-	char_type:  sign CHAR.    (251)
-
-	.  reduce 251 (src line 2011)
-
+	int  goto 560
 
 state 461
-	interface_base:  ':' IDENT.    (54)
+	char_type:  sign CHAR.    (251)
 
-	.  reduce 54 (src line 749)
+	.  reduce 251 (src line 2012)
 
 
 state 462
-	type_declarator:  attributes0 TYPEDEF attributes0 type_spec declarators.    (200)
-	declarators:  declarators.',' declarator 
+	interface_base:  ':' IDENT.    (54)
 
-	','  shift 560
-	.  reduce 200 (src line 1669)
+	.  reduce 54 (src line 750)
 
 
 state 463
-	declarators:  declarator.    (209)
+	type_declarator:  attributes0 TYPEDEF attributes0 type_spec declarators.    (200)
+	declarators:  declarators.',' declarator 
 
-	.  reduce 209 (src line 1733)
+	','  shift 561
+	.  reduce 200 (src line 1670)
 
 
 state 464
-	declarator:  pointer_opt0.direct_declarator 
+	declarators:  declarator.    (209)
 
-	error  shift 567
-	IDENT  shift 566
-	'('  shift 563
-	.  error
+	.  reduce 209 (src line 1734)
 
-	direct_declarator  goto 561
-	ident_or_keyword  goto 562
-	array_declarator  goto 564
-	function_declarator  goto 565
 
 state 465
-	pointer_opt0:  pointer_opt.    (355)
-	pointer_opt:  pointer_opt.'*' 
+	declarator:  pointer_opt0.direct_declarator 
 
-	'*'  shift 568
-	.  reduce 355 (src line 2720)
+	error  shift 568
+	IDENT  shift 567
+	'('  shift 564
+	.  error
 
+	direct_declarator  goto 562
+	ident_or_keyword  goto 563
+	array_declarator  goto 565
+	function_declarator  goto 566
 
 state 466
-	pointer_opt:  '*'.    (356)
+	pointer_opt0:  pointer_opt.    (356)
+	pointer_opt:  pointer_opt.'*' 
 
-	.  reduce 356 (src line 2726)
+	'*'  shift 569
+	.  reduce 356 (src line 2725)
 
 
 state 467
-	type_spec:  simple_type_spec CONST.    (203)
+	pointer_opt:  '*'.    (357)
 
-	.  reduce 203 (src line 1695)
+	.  reduce 357 (src line 2731)
 
 
 state 468
-	type_spec:  CONST simple_type_spec.    (202)
+	type_spec:  simple_type_spec CONST.    (203)
 
-	.  reduce 202 (src line 1691)
+	.  reduce 203 (src line 1696)
 
 
 state 469
+	type_spec:  CONST simple_type_spec.    (202)
+
+	.  reduce 202 (src line 1692)
+
+
+state 470
 	struct_type:  STRUCT '{'.member_list '}' 
 	attributes0: .    (55)
 
 	'['  shift 37
-	.  reduce 55 (src line 755)
+	.  reduce 55 (src line 756)
 
 	attributes0  goto 375
 	attributes1  goto 30
-	member_list  goto 569
+	member_list  goto 570
 	member  goto 373
 	field_declarator  goto 374
 
-state 470
+state 471
 	union_type:  UNION union_switch.union_name '{' union_body '}' 
 	union_name: .    (296)
 
 	IDENT  shift 377
-	.  reduce 296 (src line 2307)
+	.  reduce 296 (src line 2308)
 
-	union_name  goto 570
+	union_name  goto 571
 
-state 471
+state 472
 	union_type:  UNION '{'.union_body_n_e '}' 
 	union_type:  UNION '{'.union_body_c '}' 
 	attributes0: .    (55)
 
 	';'  shift 384
 	'['  shift 386
-	.  reduce 55 (src line 755)
+	.  reduce 55 (src line 756)
 
 	attributes0  goto 375
 	attributes1  goto 30
 	field_declarator  goto 385
-	union_body_n_e  goto 571
-	union_body_c  goto 572
+	union_body_n_e  goto 572
+	union_body_c  goto 573
 	union_case_n_e  goto 380
 	union_case_label_n_e  goto 382
 	union_arm  goto 381
 	default_case_n_e  goto 383
 
-state 472
+state 473
 	enumeration_type:  ENUM '{'.enumeration1 comma '}' 
 
 	IDENT  shift 390
 	.  error
 
 	identifier_tag  goto 389
-	enumeration1  goto 573
-
-state 473
-	pipe_type:  PIPE type_spec.    (330)
-
-	.  reduce 330 (src line 2544)
-
+	enumeration1  goto 574
 
 state 474
-	const_declarator:  CONST const_type_spec IDENT '=' const_exp.    (143)
+	pipe_type:  PIPE type_spec.    (330)
 
-	.  reduce 143 (src line 1211)
+	.  reduce 330 (src line 2545)
 
 
 state 475
-	conditional_exp:  logical_or_exp '?' integer_const_exp.':' conditional_exp 
+	const_declarator:  CONST const_type_spec IDENT '=' const_exp.    (143)
 
-	':'  shift 574
-	.  error
+	.  reduce 143 (src line 1212)
 
 
 state 476
+	conditional_exp:  logical_or_exp '?' integer_const_exp.':' conditional_exp 
+
+	':'  shift 575
+	.  error
+
+
+state 477
 	logical_or_exp:  logical_or_exp LOGICAL_OR logical_and_exp.    (163)
 	logical_and_exp:  logical_and_exp.LOGICAL_AND inclusive_or_exp 
 
 	LOGICAL_AND  shift 346
-	.  reduce 163 (src line 1373)
+	.  reduce 163 (src line 1374)
 
 
-state 477
+state 478
 	logical_and_exp:  logical_and_exp LOGICAL_AND inclusive_or_exp.    (165)
 	inclusive_or_exp:  inclusive_or_exp.OR exclusive_or_exp 
 
 	OR  shift 347
-	.  reduce 165 (src line 1388)
+	.  reduce 165 (src line 1389)
 
 
-state 478
+state 479
 	inclusive_or_exp:  inclusive_or_exp OR exclusive_or_exp.    (167)
 	exclusive_or_exp:  exclusive_or_exp.XOR and_exp 
 
 	XOR  shift 348
-	.  reduce 167 (src line 1403)
+	.  reduce 167 (src line 1404)
 
 
-state 479
+state 480
 	exclusive_or_exp:  exclusive_or_exp XOR and_exp.    (169)
 	and_exp:  and_exp.AND equality_exp 
 
 	AND  shift 349
-	.  reduce 169 (src line 1418)
+	.  reduce 169 (src line 1419)
 
 
-state 480
+state 481
 	and_exp:  and_exp AND equality_exp.    (171)
 	equality_exp:  equality_exp.EQ relational_exp 
 	equality_exp:  equality_exp.NE relational_exp 
 
 	EQ  shift 350
 	NE  shift 351
-	.  reduce 171 (src line 1433)
+	.  reduce 171 (src line 1434)
 
 
-state 481
+state 482
 	equality_exp:  equality_exp EQ relational_exp.    (173)
 	relational_exp:  relational_exp.LT shift_exp 
 	relational_exp:  relational_exp.GT shift_exp 
@@ -5213,10 +5220,10 @@ state 481
 	GE  shift 355
 	LT  shift 352
 	GT  shift 353
-	.  reduce 173 (src line 1448)
+	.  reduce 173 (src line 1449)
 
 
-state 482
+state 483
 	equality_exp:  equality_exp NE relational_exp.    (174)
 	relational_exp:  relational_exp.LT shift_exp 
 	relational_exp:  relational_exp.GT shift_exp 
@@ -5227,70 +5234,70 @@ state 482
 	GE  shift 355
 	LT  shift 352
 	GT  shift 353
-	.  reduce 174 (src line 1457)
+	.  reduce 174 (src line 1458)
 
 
-state 483
+state 484
 	relational_exp:  relational_exp LT shift_exp.    (176)
 	shift_exp:  shift_exp.LSH additive_exp 
 	shift_exp:  shift_exp.RSH additive_exp 
 
 	LSH  shift 356
 	RSH  shift 357
-	.  reduce 176 (src line 1472)
+	.  reduce 176 (src line 1473)
 
 
-state 484
+state 485
 	relational_exp:  relational_exp GT shift_exp.    (177)
 	shift_exp:  shift_exp.LSH additive_exp 
 	shift_exp:  shift_exp.RSH additive_exp 
 
 	LSH  shift 356
 	RSH  shift 357
-	.  reduce 177 (src line 1481)
+	.  reduce 177 (src line 1482)
 
 
-state 485
+state 486
 	relational_exp:  relational_exp LE shift_exp.    (178)
 	shift_exp:  shift_exp.LSH additive_exp 
 	shift_exp:  shift_exp.RSH additive_exp 
 
 	LSH  shift 356
 	RSH  shift 357
-	.  reduce 178 (src line 1490)
+	.  reduce 178 (src line 1491)
 
 
-state 486
+state 487
 	relational_exp:  relational_exp GE shift_exp.    (179)
 	shift_exp:  shift_exp.LSH additive_exp 
 	shift_exp:  shift_exp.RSH additive_exp 
 
 	LSH  shift 356
 	RSH  shift 357
-	.  reduce 179 (src line 1499)
+	.  reduce 179 (src line 1500)
 
 
-state 487
+state 488
 	shift_exp:  shift_exp LSH additive_exp.    (181)
 	additive_exp:  additive_exp.'-' multiplicative_exp 
 	additive_exp:  additive_exp.'+' multiplicative_exp 
 
 	'+'  shift 359
 	'-'  shift 358
-	.  reduce 181 (src line 1514)
+	.  reduce 181 (src line 1515)
 
 
-state 488
+state 489
 	shift_exp:  shift_exp RSH additive_exp.    (182)
 	additive_exp:  additive_exp.'-' multiplicative_exp 
 	additive_exp:  additive_exp.'+' multiplicative_exp 
 
 	'+'  shift 359
 	'-'  shift 358
-	.  reduce 182 (src line 1523)
+	.  reduce 182 (src line 1524)
 
 
-state 489
+state 490
 	additive_exp:  additive_exp '-' multiplicative_exp.    (184)
 	multiplicative_exp:  multiplicative_exp.'*' unary_exp 
 	multiplicative_exp:  multiplicative_exp.'/' unary_exp 
@@ -5299,10 +5306,10 @@ state 489
 	'*'  shift 360
 	'/'  shift 361
 	'%'  shift 362
-	.  reduce 184 (src line 1538)
+	.  reduce 184 (src line 1539)
 
 
-state 490
+state 491
 	additive_exp:  additive_exp '+' multiplicative_exp.    (185)
 	multiplicative_exp:  multiplicative_exp.'*' unary_exp 
 	multiplicative_exp:  multiplicative_exp.'/' unary_exp 
@@ -5311,176 +5318,176 @@ state 490
 	'*'  shift 360
 	'/'  shift 361
 	'%'  shift 362
-	.  reduce 185 (src line 1547)
-
-
-state 491
-	multiplicative_exp:  multiplicative_exp '*' unary_exp.    (187)
-
-	.  reduce 187 (src line 1562)
+	.  reduce 185 (src line 1548)
 
 
 state 492
-	multiplicative_exp:  multiplicative_exp '/' unary_exp.    (188)
+	multiplicative_exp:  multiplicative_exp '*' unary_exp.    (187)
 
-	.  reduce 188 (src line 1571)
+	.  reduce 187 (src line 1563)
 
 
 state 493
-	multiplicative_exp:  multiplicative_exp '%' unary_exp.    (189)
+	multiplicative_exp:  multiplicative_exp '/' unary_exp.    (188)
 
-	.  reduce 189 (src line 1580)
+	.  reduce 188 (src line 1572)
 
 
 state 494
-	primary_exp:  SIZEOF '(' type_spec.')' 
+	multiplicative_exp:  multiplicative_exp '%' unary_exp.    (189)
 
-	')'  shift 575
-	.  error
+	.  reduce 189 (src line 1581)
 
 
 state 495
-	primary_exp:  '(' const_exp ')'.    (199)
+	primary_exp:  SIZEOF '(' type_spec.')' 
 
-	.  reduce 199 (src line 1663)
+	')'  shift 576
+	.  error
 
 
 state 496
-	attributes1:  attributes1 '[' attributes_list comma ']'.    (58)
+	primary_exp:  '(' const_exp ')'.    (199)
 
-	.  reduce 58 (src line 769)
+	.  reduce 199 (src line 1664)
 
 
 state 497
-	tagged_struct:  STRUCT tag '{' member_list '}'.    (274)
+	attributes1:  attributes1 '[' attributes_list comma ']'.    (58)
 
-	.  reduce 274 (src line 2137)
+	.  reduce 58 (src line 770)
 
 
 state 498
-	member_list:  member_list member.    (277)
+	tagged_struct:  STRUCT tag '{' member_list '}'.    (274)
 
-	.  reduce 277 (src line 2158)
+	.  reduce 274 (src line 2138)
 
 
 state 499
-	member:  field_declarator ';'.    (278)
+	member_list:  member_list member.    (277)
 
-	.  reduce 278 (src line 2164)
+	.  reduce 277 (src line 2159)
 
 
 state 500
-	field_declarator:  attributes0 type_spec.declarators field_attr_var 
-	declarators: .    (211)
-	pointer_opt0: .    (354)
+	member:  field_declarator ';'.    (278)
 
-	error  reduce 354 (src line 2716)
-	IDENT  reduce 354 (src line 2716)
-	'*'  shift 466
-	'('  reduce 354 (src line 2716)
-	.  reduce 211 (src line 1742)
+	.  reduce 278 (src line 2165)
 
-	declarator  goto 463
-	declarators  goto 576
-	pointer_opt  goto 465
-	pointer_opt0  goto 464
 
 state 501
-	tagged_union:  UNION tag union_switch union_name '{'.union_body '}' 
+	field_declarator:  attributes0 type_spec.declarators field_attr_var 
+	declarators: .    (211)
+	pointer_opt0: .    (355)
 
-	CASE  shift 583
-	DEFAULT  shift 582
-	.  error
+	error  reduce 355 (src line 2721)
+	IDENT  reduce 355 (src line 2721)
+	'*'  shift 467
+	'('  reduce 355 (src line 2721)
+	.  reduce 211 (src line 1743)
 
-	union_body  goto 577
-	union_case  goto 578
-	union_case_label1  goto 579
-	union_case_label  goto 581
-	default_case  goto 580
+	declarator  goto 464
+	declarators  goto 577
+	pointer_opt  goto 466
+	pointer_opt0  goto 465
 
 state 502
-	tagged_union:  UNION tag '{' union_body_n_e '}'.    (294)
+	tagged_union:  UNION tag union_switch union_name '{'.union_body '}' 
 
-	.  reduce 294 (src line 2283)
+	CASE  shift 584
+	DEFAULT  shift 583
+	.  error
 
+	union_body  goto 578
+	union_case  goto 579
+	union_case_label1  goto 580
+	union_case_label  goto 582
+	default_case  goto 581
 
 state 503
-	union_body_n_e:  union_body_n_e union_case_n_e.    (303)
+	tagged_union:  UNION tag '{' union_body_n_e '}'.    (294)
 
-	.  reduce 303 (src line 2344)
+	.  reduce 294 (src line 2284)
 
 
 state 504
-	union_case_label_n_e:  '['.CASE '(' const_exp1 ')' ']' 
-	default_case_n_e:  '['.DEFAULT ']' union_arm 
+	union_body_n_e:  union_body_n_e union_case_n_e.    (303)
 
-	CASE  shift 509
-	DEFAULT  shift 510
-	.  error
+	.  reduce 303 (src line 2345)
 
 
 state 505
-	tagged_union:  UNION tag '{' union_body_c '}'.    (295)
+	union_case_label_n_e:  '['.CASE '(' const_exp1 ')' ']' 
+	default_case_n_e:  '['.DEFAULT ']' union_arm 
 
-	.  reduce 295 (src line 2294)
-
-
-state 506
-	union_body_c:  union_body_c union_arm.    (301)
-
-	.  reduce 301 (src line 2334)
-
-
-state 507
-	union_case_n_e:  union_case_label_n_e union_arm.    (308)
-
-	.  reduce 308 (src line 2374)
-
-
-state 508
-	union_arm:  field_declarator ';'.    (317)
-
-	.  reduce 317 (src line 2427)
-
-
-state 509
-	union_case_label_n_e:  '[' CASE.'(' const_exp1 ')' ']' 
-
-	'('  shift 584
+	CASE  shift 510
+	DEFAULT  shift 511
 	.  error
 
 
-state 510
-	default_case_n_e:  '[' DEFAULT.']' union_arm 
+state 506
+	tagged_union:  UNION tag '{' union_body_c '}'.    (295)
 
-	']'  shift 585
+	.  reduce 295 (src line 2295)
+
+
+state 507
+	union_body_c:  union_body_c union_arm.    (301)
+
+	.  reduce 301 (src line 2335)
+
+
+state 508
+	union_case_n_e:  union_case_label_n_e union_arm.    (308)
+
+	.  reduce 308 (src line 2375)
+
+
+state 509
+	union_arm:  field_declarator ';'.    (317)
+
+	.  reduce 317 (src line 2428)
+
+
+state 510
+	union_case_label_n_e:  '[' CASE.'(' const_exp1 ')' ']' 
+
+	'('  shift 585
 	.  error
 
 
 state 511
-	union_switch:  SWITCH '(' switch_type_spec.IDENT ')' 
+	default_case_n_e:  '[' DEFAULT.']' union_arm 
 
-	IDENT  shift 586
+	']'  shift 586
 	.  error
 
 
 state 512
-	tagged_enumeration:  ENUM tag '{' enumeration1 comma.'}' 
+	union_switch:  SWITCH '(' switch_type_spec.IDENT ')' 
 
-	'}'  shift 587
+	IDENT  shift 587
 	.  error
 
 
 state 513
+	tagged_enumeration:  ENUM tag '{' enumeration1 comma.'}' 
+
+	'}'  shift 588
+	.  error
+
+
+state 514
 	enumeration1:  enumeration1 ','.identifier_tag 
 	comma:  ','.    (327)
 
 	IDENT  shift 390
-	.  reduce 327 (src line 2529)
+	.  reduce 327 (src line 2530)
 
-	identifier_tag  goto 588
+	identifier_tag  goto 589
 
-state 514
+state 515
 	identifier_tag:  IDENT '='.integer_const_exp 
 
 	SIZEOF  shift 226
@@ -5494,7 +5501,7 @@ state 514
 	'!'  shift 224
 	.  error
 
-	integer_const_exp  goto 589
+	integer_const_exp  goto 590
 	conditional_exp  goto 208
 	logical_or_exp  goto 209
 	logical_and_exp  goto 210
@@ -5509,15 +5516,15 @@ state 514
 	unary_exp  goto 219
 	primary_exp  goto 220
 
-state 515
+state 516
 	attribute:  FIRST_IS '(' attr_var_list ')'.    (61)
 
-	.  reduce 61 (src line 786)
+	.  reduce 61 (src line 787)
 
 
-state 516
+state 517
 	attr_var_list:  attr_var_list ','.attr_var 
-	attr_var: .    (352)
+	attr_var: .    (353)
 
 	SIZEOF  shift 226
 	INT_LITERAL  shift 225
@@ -5528,7 +5535,7 @@ state 516
 	'('  shift 229
 	'~'  shift 223
 	'!'  shift 224
-	.  reduce 352 (src line 2706)
+	.  reduce 353 (src line 2711)
 
 	integer_const_exp  goto 395
 	conditional_exp  goto 208
@@ -5544,207 +5551,207 @@ state 516
 	multiplicative_exp  goto 218
 	unary_exp  goto 219
 	primary_exp  goto 220
-	attr_var  goto 590
-
-state 517
-	attribute:  LAST_IS '(' attr_var_list ')'.    (62)
-
-	.  reduce 62 (src line 790)
-
+	attr_var  goto 591
 
 state 518
-	attribute:  LENGTH_IS '(' attr_var_list ')'.    (63)
+	attribute:  LAST_IS '(' attr_var_list ')'.    (62)
 
-	.  reduce 63 (src line 794)
+	.  reduce 62 (src line 791)
 
 
 state 519
-	attribute:  MIN_IS '(' attr_var_list ')'.    (64)
+	attribute:  LENGTH_IS '(' attr_var_list ')'.    (63)
 
-	.  reduce 64 (src line 798)
+	.  reduce 63 (src line 795)
 
 
 state 520
-	attribute:  MAX_IS '(' attr_var_list ')'.    (65)
+	attribute:  MIN_IS '(' attr_var_list ')'.    (64)
 
-	.  reduce 65 (src line 802)
+	.  reduce 64 (src line 799)
 
 
 state 521
-	attribute:  SIZE_IS '(' attr_var_list ')'.    (66)
+	attribute:  MAX_IS '(' attr_var_list ')'.    (65)
 
-	.  reduce 66 (src line 806)
+	.  reduce 65 (src line 803)
 
 
 state 522
-	attribute:  SIZE_IS '(' '*' ')'.    (119)
+	attribute:  SIZE_IS '(' attr_var_list ')'.    (66)
 
-	.  reduce 119 (src line 1046)
+	.  reduce 66 (src line 807)
 
 
 state 523
-	attribute:  GOEXT_DEFAULT_NULL '(' attr_var ')'.    (68)
+	attribute:  SIZE_IS '(' '*' ')'.    (119)
 
-	.  reduce 68 (src line 814)
+	.  reduce 119 (src line 1047)
 
 
 state 524
-	attribute:  FORMAT '(' format_attribute ')'.    (70)
+	attribute:  GOEXT_DEFAULT_NULL '(' attr_var ')'.    (68)
 
-	.  reduce 70 (src line 826)
+	.  reduce 68 (src line 815)
 
 
 state 525
-	attribute:  TRANSMIT_AS '(' xmit_type ')'.    (74)
+	attribute:  FORMAT '(' format_attribute ')'.    (70)
 
-	.  reduce 74 (src line 842)
+	.  reduce 70 (src line 827)
 
 
 state 526
-	attribute:  VERSION '(' version ')'.    (82)
+	attribute:  TRANSMIT_AS '(' xmit_type ')'.    (74)
 
-	.  reduce 82 (src line 874)
+	.  reduce 74 (src line 843)
 
 
 state 527
-	version:  INT_LITERAL '.'.INT_LITERAL 
+	attribute:  VERSION '(' version ')'.    (82)
 
-	INT_LITERAL  shift 591
-	.  error
+	.  reduce 82 (src line 875)
 
 
 state 528
-	attribute:  ENDPOINT '(' port_spec1 ')'.    (83)
+	version:  INT_LITERAL '.'.INT_LITERAL 
 
-	.  reduce 83 (src line 878)
+	INT_LITERAL  shift 592
+	.  error
 
 
 state 529
+	attribute:  ENDPOINT '(' port_spec1 ')'.    (83)
+
+	.  reduce 83 (src line 879)
+
+
+state 530
 	port_spec1:  port_spec1 ','.port_spec 
 
 	STRING_LITERAL  shift 49
 	.  error
 
-	port_spec  goto 592
-	string_literal  goto 416
-
-state 530
-	attribute:  EXCEPTIONS '(' excep_name1 ')'.    (84)
-
-	.  reduce 84 (src line 882)
-
+	port_spec  goto 593
+	string_literal  goto 417
 
 state 531
-	excep_name1:  excep_name1 ','.excep_name 
+	attribute:  EXCEPTIONS '(' excep_name1 ')'.    (84)
 
-	IDENT  shift 419
-	.  error
+	.  reduce 84 (src line 883)
 
-	excep_name  goto 593
 
 state 532
-	attribute:  POINTER_DEFAULT '(' ptr_attr ')'.    (86)
+	excep_name1:  excep_name1 ','.excep_name 
 
-	.  reduce 86 (src line 890)
+	IDENT  shift 420
+	.  error
 
+	excep_name  goto 594
 
 state 533
-	attribute:  IID_IS '(' attr_var ')'.    (94)
+	attribute:  POINTER_DEFAULT '(' ptr_attr ')'.    (86)
 
-	.  reduce 94 (src line 929)
+	.  reduce 86 (src line 891)
 
 
 state 534
-	attribute:  HELP_STRING '(' string_literal ')'.    (95)
+	attribute:  IID_IS '(' attr_var ')'.    (94)
 
-	.  reduce 95 (src line 933)
+	.  reduce 94 (src line 930)
 
 
 state 535
-	attribute:  HELP_CONTEXT '(' string_literal ')'.    (96)
+	attribute:  HELP_STRING '(' string_literal ')'.    (95)
 
-	.  reduce 96 (src line 937)
+	.  reduce 95 (src line 934)
 
 
 state 536
-	attribute:  DLLNAME '(' string_literal ')'.    (97)
+	attribute:  HELP_CONTEXT '(' string_literal ')'.    (96)
 
-	.  reduce 97 (src line 941)
+	.  reduce 96 (src line 938)
 
 
 state 537
-	attribute:  DOC_STRING '(' string_literal ')'.    (98)
+	attribute:  DLLNAME '(' string_literal ')'.    (97)
 
-	.  reduce 98 (src line 945)
+	.  reduce 97 (src line 942)
 
 
 state 538
-	attribute:  ID '(' integer_const_exp ')'.    (103)
+	attribute:  DOC_STRING '(' string_literal ')'.    (98)
 
-	.  reduce 103 (src line 965)
+	.  reduce 98 (src line 946)
 
 
 state 539
-	attribute:  DEFAULT_VALUE '(' const_exp ')'.    (107)
+	attribute:  ID '(' integer_const_exp ')'.    (103)
 
-	.  reduce 107 (src line 990)
+	.  reduce 103 (src line 966)
 
 
 state 540
-	attribute:  ANNOTATION '(' string_literal ')'.    (112)
+	attribute:  DEFAULT_VALUE '(' const_exp ')'.    (107)
 
-	.  reduce 112 (src line 1015)
+	.  reduce 107 (src line 991)
 
 
 state 541
-	attribute:  CALL_AS '(' IDENT ')'.    (113)
+	attribute:  ANNOTATION '(' string_literal ')'.    (112)
 
-	.  reduce 113 (src line 1019)
+	.  reduce 112 (src line 1016)
 
 
 state 542
-	attribute:  WIRE_MARSHAL '(' IDENT ')'.    (114)
+	attribute:  CALL_AS '(' IDENT ')'.    (113)
 
-	.  reduce 114 (src line 1023)
+	.  reduce 113 (src line 1020)
 
 
 state 543
-	attribute:  SAFEARRAY '(' type_spec ')'.    (116)
+	attribute:  WIRE_MARSHAL '(' IDENT ')'.    (114)
 
-	.  reduce 116 (src line 1031)
+	.  reduce 114 (src line 1024)
 
 
 state 544
-	attribute:  PAD '(' INT_LITERAL ')'.    (117)
+	attribute:  SAFEARRAY '(' type_spec ')'.    (116)
 
-	.  reduce 117 (src line 1035)
+	.  reduce 116 (src line 1032)
 
 
 state 545
-	attribute:  GOEXT_LAYOUT '(' field_declarator ')'.    (118)
+	attribute:  PAD '(' INT_LITERAL ')'.    (117)
 
-	.  reduce 118 (src line 1039)
+	.  reduce 117 (src line 1036)
 
 
 state 546
-	union_instance_switch_attr:  SWITCH_IS '(' attr_var ')'.    (319)
+	attribute:  GOEXT_LAYOUT '(' field_declarator ')'.    (118)
 
-	.  reduce 319 (src line 2442)
+	.  reduce 118 (src line 1040)
 
 
 state 547
-	union_type_switch_attr:  SWITCH_TYPE '(' switch_type_spec ')'.    (318)
+	union_instance_switch_attr:  SWITCH_IS '(' attr_var ')'.    (319)
 
-	.  reduce 318 (src line 2436)
+	.  reduce 319 (src line 2443)
 
 
 state 548
-	switch_type_spec:  ENUM tag.    (292)
+	union_type_switch_attr:  SWITCH_TYPE '(' switch_type_spec ')'.    (318)
 
-	.  reduce 292 (src line 2259)
+	.  reduce 318 (src line 2437)
 
 
 state 549
+	switch_type_spec:  ENUM tag.    (292)
+
+	.  reduce 292 (src line 2260)
+
+
+state 550
 	range_declarator:  '(' integer_const_exp ','.integer_const_exp ')' 
 
 	SIZEOF  shift 226
@@ -5758,7 +5765,7 @@ state 549
 	'!'  shift 224
 	.  error
 
-	integer_const_exp  goto 594
+	integer_const_exp  goto 595
 	conditional_exp  goto 208
 	logical_or_exp  goto 209
 	logical_and_exp  goto 210
@@ -5773,13 +5780,13 @@ state 549
 	unary_exp  goto 219
 	primary_exp  goto 220
 
-state 550
-	range_declarator:  '(' array_bound_pair ')'.    (349)
-
-	.  reduce 349 (src line 2687)
-
-
 state 551
+	range_declarator:  '(' array_bound_pair ')'.    (350)
+
+	.  reduce 350 (src line 2692)
+
+
+state 552
 	array_bound_pair:  array_bound RNG.array_bound 
 
 	SIZEOF  shift 226
@@ -5787,13 +5794,13 @@ state 551
 	IDENT  shift 227
 	'+'  shift 221
 	'-'  shift 222
-	'*'  shift 445
+	'*'  shift 446
 	'('  shift 229
 	'~'  shift 223
 	'!'  shift 224
 	.  error
 
-	integer_const_exp  goto 596
+	integer_const_exp  goto 597
 	conditional_exp  goto 208
 	logical_or_exp  goto 209
 	logical_and_exp  goto 210
@@ -5807,40 +5814,40 @@ state 551
 	multiplicative_exp  goto 218
 	unary_exp  goto 219
 	primary_exp  goto 220
-	array_bound  goto 595
-
-state 552
-	coclass_member:  coclass_attributes0 coclass_type_spec IDENT ';'.    (29)
-
-	.  reduce 29 (src line 604)
-
+	array_bound  goto 596
 
 state 553
-	coclass_attributes0:  '[' coclass_attribute_list comma ']'.    (34)
+	coclass_member:  coclass_attributes0 coclass_type_spec IDENT ';'.    (29)
 
-	.  reduce 34 (src line 628)
+	.  reduce 29 (src line 605)
 
 
 state 554
-	coclass_attribute_list:  coclass_attribute_list ',' coclass_attribute.    (36)
+	coclass_attributes0:  '[' coclass_attribute_list comma ']'.    (34)
 
-	.  reduce 36 (src line 643)
+	.  reduce 34 (src line 629)
 
 
 state 555
-	method_list:  method_list op_declarator.';' 
+	coclass_attribute_list:  coclass_attribute_list ',' coclass_attribute.    (36)
 
-	';'  shift 597
-	.  error
+	.  reduce 36 (src line 644)
 
 
 state 556
-	method_list:  op_declarator ';'.    (47)
+	method_list:  method_list op_declarator.';' 
 
-	.  reduce 47 (src line 715)
+	';'  shift 598
+	.  error
 
 
 state 557
+	method_list:  op_declarator ';'.    (47)
+
+	.  reduce 47 (src line 716)
+
+
+state 558
 	op_declarator:  attributes0 simple_type_spec IDENT '('.param_declarators1 ')' 
 	op_declarator:  attributes0 simple_type_spec IDENT '('.void ')' 
 	void: .    (262)
@@ -5856,7 +5863,7 @@ state 557
 	SMALL  shift 80
 	BOOLEAN  shift 317
 	BYTE  shift 318
-	VOID  shift 601
+	VOID  shift 602
 	HANDLE_T  shift 320
 	ERROR_STATUS_T  shift 308
 	ISO_LATIN_1  shift 322
@@ -5869,15 +5876,15 @@ state 557
 	UNION  shift 337
 	WCHAR_T  shift 321
 	IDENT  shift 310
-	')'  reduce 262 (src line 2078)
+	')'  reduce 262 (src line 2079)
 	'['  shift 37
-	.  reduce 259 (src line 2064)
+	.  reduce 259 (src line 2065)
 
 	struct_type  goto 331
 	union_type  goto 332
 	pipe_type  goto 335
 	enumeration_type  goto 333
-	type_spec  goto 603
+	type_spec  goto 604
 	tagged_struct  goto 32
 	tagged_struct_declarator  goto 27
 	constructed_type_spec  goto 330
@@ -5889,9 +5896,9 @@ state 557
 	simple_type_spec  goto 328
 	type_ident  goto 299
 	predefined_type_spec  goto 298
-	attributes1  goto 602
-	param_declarator  goto 600
-	param_declarators1  goto 598
+	attributes1  goto 603
+	param_declarator  goto 601
+	param_declarators1  goto 599
 	base_type_spec  goto 297
 	floating_pt_type  goto 300
 	integer_type  goto 301
@@ -5908,148 +5915,148 @@ state 557
 	sign  goto 316
 	integer_size  goto 76
 	international_character_type  goto 309
-	void  goto 599
-
-state 558
-	integer_type:  HYPER unsigned int.    (233)
-
-	.  reduce 233 (src line 1862)
-
+	void  goto 600
 
 state 559
-	integer_type:  UNSIGNED HYPER int.    (234)
+	integer_type:  HYPER unsigned int.    (233)
 
-	.  reduce 234 (src line 1871)
+	.  reduce 233 (src line 1863)
 
 
 state 560
-	declarators:  declarators ','.declarator 
-	pointer_opt0: .    (354)
+	integer_type:  UNSIGNED HYPER int.    (234)
 
-	'*'  shift 466
-	.  reduce 354 (src line 2716)
+	.  reduce 234 (src line 1872)
 
-	declarator  goto 604
-	pointer_opt  goto 465
-	pointer_opt0  goto 464
 
 state 561
+	declarators:  declarators ','.declarator 
+	pointer_opt0: .    (355)
+
+	'*'  shift 467
+	.  reduce 355 (src line 2721)
+
+	declarator  goto 605
+	pointer_opt  goto 466
+	pointer_opt0  goto 465
+
+state 562
 	declarator:  pointer_opt0 direct_declarator.    (212)
 	array_declarator:  direct_declarator.'[' array_bounds_declarator ']' 
 	function_declarator:  direct_declarator.'(' param_declarators1 ')' 
 	function_declarator:  direct_declarator.'(' void ')' 
 
-	'('  shift 606
-	'['  shift 605
-	.  reduce 212 (src line 1748)
-
-
-state 562
-	direct_declarator:  ident_or_keyword.    (213)
-
-	.  reduce 213 (src line 1757)
+	'('  shift 607
+	'['  shift 606
+	.  reduce 212 (src line 1749)
 
 
 state 563
-	direct_declarator:  '('.declarator ')' 
-	pointer_opt0: .    (354)
+	direct_declarator:  ident_or_keyword.    (213)
 
-	'*'  shift 466
-	.  reduce 354 (src line 2716)
+	.  reduce 213 (src line 1758)
 
-	declarator  goto 607
-	pointer_opt  goto 465
-	pointer_opt0  goto 464
 
 state 564
-	direct_declarator:  array_declarator.    (215)
+	direct_declarator:  '('.declarator ')' 
+	pointer_opt0: .    (355)
 
-	.  reduce 215 (src line 1765)
+	'*'  shift 467
+	.  reduce 355 (src line 2721)
 
+	declarator  goto 608
+	pointer_opt  goto 466
+	pointer_opt0  goto 465
 
 state 565
-	direct_declarator:  function_declarator.    (216)
+	direct_declarator:  array_declarator.    (215)
 
-	.  reduce 216 (src line 1769)
+	.  reduce 215 (src line 1766)
 
 
 state 566
-	ident_or_keyword:  IDENT.    (217)
+	direct_declarator:  function_declarator.    (216)
 
-	.  reduce 217 (src line 1775)
+	.  reduce 216 (src line 1770)
 
 
 state 567
-	ident_or_keyword:  error.    (218)
+	ident_or_keyword:  IDENT.    (217)
 
-	.  reduce 218 (src line 1779)
+	.  reduce 217 (src line 1776)
 
 
 state 568
-	pointer_opt:  pointer_opt '*'.    (357)
+	ident_or_keyword:  error.    (218)
 
-	.  reduce 357 (src line 2730)
+	.  reduce 218 (src line 1780)
 
 
 state 569
+	pointer_opt:  pointer_opt '*'.    (358)
+
+	.  reduce 358 (src line 2735)
+
+
+state 570
 	struct_type:  STRUCT '{' member_list.'}' 
 	member_list:  member_list.member 
 	attributes0: .    (55)
 
-	'}'  shift 608
+	'}'  shift 609
 	'['  shift 37
-	.  reduce 55 (src line 755)
+	.  reduce 55 (src line 756)
 
 	attributes0  goto 375
 	attributes1  goto 30
-	member  goto 498
+	member  goto 499
 	field_declarator  goto 374
 
-state 570
+state 571
 	union_type:  UNION union_switch union_name.'{' union_body '}' 
 
-	'{'  shift 609
+	'{'  shift 610
 	.  error
 
 
-state 571
+state 572
 	union_type:  UNION '{' union_body_n_e.'}' 
 	union_body_n_e:  union_body_n_e.union_case_n_e 
 
-	'}'  shift 610
-	'['  shift 504
+	'}'  shift 611
+	'['  shift 505
 	.  error
 
-	union_case_n_e  goto 503
+	union_case_n_e  goto 504
 	union_case_label_n_e  goto 382
 	default_case_n_e  goto 383
 
-state 572
+state 573
 	union_type:  UNION '{' union_body_c.'}' 
 	union_body_c:  union_body_c.union_arm 
 	attributes0: .    (55)
 
 	';'  shift 384
-	'}'  shift 611
+	'}'  shift 612
 	'['  shift 37
-	.  reduce 55 (src line 755)
+	.  reduce 55 (src line 756)
 
 	attributes0  goto 375
 	attributes1  goto 30
 	field_declarator  goto 385
-	union_arm  goto 506
+	union_arm  goto 507
 
-state 573
+state 574
 	enumeration_type:  ENUM '{' enumeration1.comma '}' 
 	enumeration1:  enumeration1.',' identifier_tag 
 	comma: .    (326)
 
-	','  shift 513
-	.  reduce 326 (src line 2528)
+	','  shift 514
+	.  reduce 326 (src line 2529)
 
-	comma  goto 612
+	comma  goto 613
 
-state 574
+state 575
 	conditional_exp:  logical_or_exp '?' integer_const_exp ':'.conditional_exp 
 
 	SIZEOF  shift 226
@@ -6063,7 +6070,7 @@ state 574
 	'!'  shift 224
 	.  error
 
-	conditional_exp  goto 613
+	conditional_exp  goto 614
 	logical_or_exp  goto 209
 	logical_and_exp  goto 210
 	inclusive_or_exp  goto 211
@@ -6077,79 +6084,79 @@ state 574
 	unary_exp  goto 219
 	primary_exp  goto 220
 
-state 575
+state 576
 	primary_exp:  SIZEOF '(' type_spec ')'.    (196)
 
-	.  reduce 196 (src line 1637)
+	.  reduce 196 (src line 1638)
 
 
-state 576
+state 577
 	declarators:  declarators.',' declarator 
 	field_declarator:  attributes0 type_spec declarators.field_attr_var 
 	field_attr_var: .    (280)
 
-	','  shift 560
-	'='  shift 615
-	.  reduce 280 (src line 2181)
+	','  shift 561
+	'='  shift 616
+	.  reduce 280 (src line 2182)
 
-	field_attr_var  goto 614
+	field_attr_var  goto 615
 
-state 577
+state 578
 	tagged_union:  UNION tag union_switch union_name '{' union_body.'}' 
 	union_body:  union_body.union_case 
 
-	CASE  shift 583
-	DEFAULT  shift 582
-	'}'  shift 616
+	CASE  shift 584
+	DEFAULT  shift 583
+	'}'  shift 617
 	.  error
 
-	union_case  goto 617
-	union_case_label1  goto 579
-	union_case_label  goto 581
-	default_case  goto 580
-
-state 578
-	union_body:  union_case.    (298)
-
-	.  reduce 298 (src line 2320)
-
+	union_case  goto 618
+	union_case_label1  goto 580
+	union_case_label  goto 582
+	default_case  goto 581
 
 state 579
+	union_body:  union_case.    (298)
+
+	.  reduce 298 (src line 2321)
+
+
+state 580
 	union_case:  union_case_label1.union_arm 
 	union_case_label1:  union_case_label1.union_case_label 
 	attributes0: .    (55)
 
-	CASE  shift 583
+	CASE  shift 584
 	';'  shift 384
 	'['  shift 37
-	.  reduce 55 (src line 755)
+	.  reduce 55 (src line 756)
 
 	attributes0  goto 375
 	attributes1  goto 30
 	field_declarator  goto 385
-	union_case_label  goto 619
-	union_arm  goto 618
-
-state 580
-	union_case:  default_case.    (305)
-
-	.  reduce 305 (src line 2358)
-
+	union_case_label  goto 620
+	union_arm  goto 619
 
 state 581
-	union_case_label1:  union_case_label.    (306)
+	union_case:  default_case.    (305)
 
-	.  reduce 306 (src line 2364)
+	.  reduce 305 (src line 2359)
 
 
 state 582
-	default_case:  DEFAULT.':' union_arm 
+	union_case_label1:  union_case_label.    (306)
 
-	':'  shift 620
-	.  error
+	.  reduce 306 (src line 2365)
 
 
 state 583
+	default_case:  DEFAULT.':' union_arm 
+
+	':'  shift 621
+	.  error
+
+
+state 584
 	union_case_label:  CASE.const_exp ':' 
 
 	NULL  shift 205
@@ -6169,7 +6176,7 @@ state 583
 	.  error
 
 	string_literal  goto 203
-	const_exp  goto 621
+	const_exp  goto 622
 	integer_const_exp  goto 202
 	conditional_exp  goto 208
 	logical_or_exp  goto 209
@@ -6185,7 +6192,7 @@ state 583
 	unary_exp  goto 219
 	primary_exp  goto 220
 
-state 584
+state 585
 	union_case_label_n_e:  '[' CASE '('.const_exp1 ')' ']' 
 
 	NULL  shift 205
@@ -6205,8 +6212,8 @@ state 584
 	.  error
 
 	string_literal  goto 203
-	const_exp1  goto 622
-	const_exp  goto 623
+	const_exp1  goto 623
+	const_exp  goto 624
 	integer_const_exp  goto 202
 	conditional_exp  goto 208
 	logical_or_exp  goto 209
@@ -6222,124 +6229,124 @@ state 584
 	unary_exp  goto 219
 	primary_exp  goto 220
 
-state 585
+state 586
 	default_case_n_e:  '[' DEFAULT ']'.union_arm 
 	attributes0: .    (55)
 
 	';'  shift 384
 	'['  shift 37
-	.  reduce 55 (src line 755)
+	.  reduce 55 (src line 756)
 
 	attributes0  goto 375
 	attributes1  goto 30
 	field_declarator  goto 385
-	union_arm  goto 624
-
-state 586
-	union_switch:  SWITCH '(' switch_type_spec IDENT.')' 
-
-	')'  shift 625
-	.  error
-
+	union_arm  goto 625
 
 state 587
-	tagged_enumeration:  ENUM tag '{' enumeration1 comma '}'.    (323)
-
-	.  reduce 323 (src line 2488)
-
-
-state 588
-	enumeration1:  enumeration1 ',' identifier_tag.    (325)
-
-	.  reduce 325 (src line 2522)
-
-
-state 589
-	identifier_tag:  IDENT '=' integer_const_exp.    (329)
-
-	.  reduce 329 (src line 2537)
-
-
-state 590
-	attr_var_list:  attr_var_list ',' attr_var.    (351)
-
-	.  reduce 351 (src line 2698)
-
-
-state 591
-	version:  INT_LITERAL '.' INT_LITERAL.    (121)
-
-	.  reduce 121 (src line 1056)
-
-
-state 592
-	port_spec1:  port_spec1 ',' port_spec.    (123)
-
-	.  reduce 123 (src line 1066)
-
-
-state 593
-	excep_name1:  excep_name1 ',' excep_name.    (125)
-
-	.  reduce 125 (src line 1076)
-
-
-state 594
-	range_declarator:  '(' integer_const_exp ',' integer_const_exp.')' 
+	union_switch:  SWITCH '(' switch_type_spec IDENT.')' 
 
 	')'  shift 626
 	.  error
 
 
+state 588
+	tagged_enumeration:  ENUM tag '{' enumeration1 comma '}'.    (323)
+
+	.  reduce 323 (src line 2489)
+
+
+state 589
+	enumeration1:  enumeration1 ',' identifier_tag.    (325)
+
+	.  reduce 325 (src line 2523)
+
+
+state 590
+	identifier_tag:  IDENT '=' integer_const_exp.    (329)
+
+	.  reduce 329 (src line 2538)
+
+
+state 591
+	attr_var_list:  attr_var_list ',' attr_var.    (352)
+
+	.  reduce 352 (src line 2703)
+
+
+state 592
+	version:  INT_LITERAL '.' INT_LITERAL.    (121)
+
+	.  reduce 121 (src line 1057)
+
+
+state 593
+	port_spec1:  port_spec1 ',' port_spec.    (123)
+
+	.  reduce 123 (src line 1067)
+
+
+state 594
+	excep_name1:  excep_name1 ',' excep_name.    (125)
+
+	.  reduce 125 (src line 1077)
+
+
 state 595
-	array_bound_pair:  array_bound RNG array_bound.    (335)
-
-	.  reduce 335 (src line 2595)
-
-
-state 596
-	array_bound:  integer_const_exp.    (337)
-
-	.  reduce 337 (src line 2605)
-
-
-state 597
-	method_list:  method_list op_declarator ';'.    (48)
-
-	.  reduce 48 (src line 719)
-
-
-state 598
-	op_declarator:  attributes0 simple_type_spec IDENT '(' param_declarators1.')' 
-	param_declarators1:  param_declarators1.',' param_declarator 
+	range_declarator:  '(' integer_const_exp ',' integer_const_exp.')' 
 
 	')'  shift 627
-	','  shift 628
 	.  error
 
 
-state 599
-	op_declarator:  attributes0 simple_type_spec IDENT '(' void.')' 
+state 596
+	array_bound_pair:  array_bound RNG array_bound.    (335)
 
-	')'  shift 629
+	.  reduce 335 (src line 2596)
+
+
+state 597
+	array_bound:  integer_const_exp.    (337)
+
+	.  reduce 337 (src line 2606)
+
+
+state 598
+	method_list:  method_list op_declarator ';'.    (48)
+
+	.  reduce 48 (src line 720)
+
+
+state 599
+	op_declarator:  attributes0 simple_type_spec IDENT '(' param_declarators1.')' 
+	param_declarators1:  param_declarators1.',' param_declarator 
+
+	')'  shift 628
+	','  shift 629
 	.  error
 
 
 state 600
-	param_declarators1:  param_declarator.    (364)
+	op_declarator:  attributes0 simple_type_spec IDENT '(' void.')' 
 
-	.  reduce 364 (src line 2776)
+	')'  shift 630
+	.  error
 
 
 state 601
-	void_type:  VOID.    (255)
-	void:  VOID.    (263)
+	param_declarators1:  param_declarator.    (365)
 
-	')'  reduce 263 (src line 2079)
-	.  reduce 255 (src line 2042)
+	.  reduce 365 (src line 2781)
 
 
 state 602
+	void_type:  VOID.    (255)
+	void:  VOID.    (263)
+
+	')'  reduce 263 (src line 2080)
+	.  reduce 255 (src line 2043)
+
+
+state 603
 	attributes1:  attributes1.'[' attributes_list comma ']' 
 	param_declarator:  attributes1.type_spec declarator 
 	sign: .    (259)
@@ -6368,13 +6375,13 @@ state 602
 	WCHAR_T  shift 321
 	IDENT  shift 310
 	'['  shift 83
-	.  reduce 259 (src line 2064)
+	.  reduce 259 (src line 2065)
 
 	struct_type  goto 331
 	union_type  goto 332
 	pipe_type  goto 335
 	enumeration_type  goto 333
-	type_spec  goto 630
+	type_spec  goto 631
 	tagged_struct  goto 32
 	tagged_struct_declarator  goto 27
 	constructed_type_spec  goto 330
@@ -6403,24 +6410,24 @@ state 602
 	integer_size  goto 76
 	international_character_type  goto 309
 
-state 603
-	param_declarator:  type_spec.declarator 
-	pointer_opt0: .    (354)
-
-	'*'  shift 466
-	.  reduce 354 (src line 2716)
-
-	declarator  goto 631
-	pointer_opt  goto 465
-	pointer_opt0  goto 464
-
 state 604
-	declarators:  declarators ',' declarator.    (210)
+	param_declarator:  type_spec.declarator 
+	pointer_opt0: .    (355)
 
-	.  reduce 210 (src line 1737)
+	'*'  shift 467
+	.  reduce 355 (src line 2721)
 
+	declarator  goto 632
+	pointer_opt  goto 466
+	pointer_opt0  goto 465
 
 state 605
+	declarators:  declarators ',' declarator.    (210)
+
+	.  reduce 210 (src line 1738)
+
+
+state 606
 	array_declarator:  direct_declarator '['.array_bounds_declarator ']' 
 	array_bounds_declarator: .    (332)
 
@@ -6429,13 +6436,13 @@ state 605
 	IDENT  shift 227
 	'+'  shift 221
 	'-'  shift 222
-	'*'  shift 445
+	'*'  shift 446
 	'('  shift 229
 	'~'  shift 223
 	'!'  shift 224
-	.  reduce 332 (src line 2576)
+	.  reduce 332 (src line 2577)
 
-	integer_const_exp  goto 596
+	integer_const_exp  goto 597
 	conditional_exp  goto 208
 	logical_or_exp  goto 209
 	logical_and_exp  goto 210
@@ -6449,11 +6456,11 @@ state 605
 	multiplicative_exp  goto 218
 	unary_exp  goto 219
 	primary_exp  goto 220
-	array_bounds_declarator  goto 632
-	array_bound_pair  goto 634
-	array_bound  goto 633
+	array_bounds_declarator  goto 633
+	array_bound_pair  goto 635
+	array_bound  goto 634
 
-state 606
+state 607
 	function_declarator:  direct_declarator '('.param_declarators1 ')' 
 	function_declarator:  direct_declarator '('.void ')' 
 	void: .    (262)
@@ -6469,7 +6476,7 @@ state 606
 	SMALL  shift 80
 	BOOLEAN  shift 317
 	BYTE  shift 318
-	VOID  shift 601
+	VOID  shift 602
 	HANDLE_T  shift 320
 	ERROR_STATUS_T  shift 308
 	ISO_LATIN_1  shift 322
@@ -6482,15 +6489,15 @@ state 606
 	UNION  shift 337
 	WCHAR_T  shift 321
 	IDENT  shift 310
-	')'  reduce 262 (src line 2078)
+	')'  reduce 262 (src line 2079)
 	'['  shift 37
-	.  reduce 259 (src line 2064)
+	.  reduce 259 (src line 2065)
 
 	struct_type  goto 331
 	union_type  goto 332
 	pipe_type  goto 335
 	enumeration_type  goto 333
-	type_spec  goto 603
+	type_spec  goto 604
 	tagged_struct  goto 32
 	tagged_struct_declarator  goto 27
 	constructed_type_spec  goto 330
@@ -6502,9 +6509,9 @@ state 606
 	simple_type_spec  goto 328
 	type_ident  goto 299
 	predefined_type_spec  goto 298
-	attributes1  goto 602
-	param_declarator  goto 600
-	param_declarators1  goto 635
+	attributes1  goto 603
+	param_declarator  goto 601
+	param_declarators1  goto 636
 	base_type_spec  goto 297
 	floating_pt_type  goto 300
 	integer_type  goto 301
@@ -6521,68 +6528,68 @@ state 606
 	sign  goto 316
 	integer_size  goto 76
 	international_character_type  goto 309
-	void  goto 636
-
-state 607
-	direct_declarator:  '(' declarator.')' 
-
-	')'  shift 637
-	.  error
-
+	void  goto 637
 
 state 608
-	struct_type:  STRUCT '{' member_list '}'.    (273)
+	direct_declarator:  '(' declarator.')' 
 
-	.  reduce 273 (src line 2126)
+	')'  shift 638
+	.  error
 
 
 state 609
-	union_type:  UNION union_switch union_name '{'.union_body '}' 
+	struct_type:  STRUCT '{' member_list '}'.    (273)
 
-	CASE  shift 583
-	DEFAULT  shift 582
-	.  error
+	.  reduce 273 (src line 2127)
 
-	union_body  goto 638
-	union_case  goto 578
-	union_case_label1  goto 579
-	union_case_label  goto 581
-	default_case  goto 580
 
 state 610
-	union_type:  UNION '{' union_body_n_e '}'.    (285)
+	union_type:  UNION union_switch union_name '{'.union_body '}' 
 
-	.  reduce 285 (src line 2212)
+	CASE  shift 584
+	DEFAULT  shift 583
+	.  error
 
+	union_body  goto 639
+	union_case  goto 579
+	union_case_label1  goto 580
+	union_case_label  goto 582
+	default_case  goto 581
 
 state 611
-	union_type:  UNION '{' union_body_c '}'.    (286)
+	union_type:  UNION '{' union_body_n_e '}'.    (285)
 
-	.  reduce 286 (src line 2223)
+	.  reduce 285 (src line 2213)
 
 
 state 612
-	enumeration_type:  ENUM '{' enumeration1 comma.'}' 
+	union_type:  UNION '{' union_body_c '}'.    (286)
 
-	'}'  shift 639
-	.  error
+	.  reduce 286 (src line 2224)
 
 
 state 613
-	conditional_exp:  logical_or_exp '?' integer_const_exp ':' conditional_exp.    (161)
+	enumeration_type:  ENUM '{' enumeration1 comma.'}' 
 
-	.  reduce 161 (src line 1358)
+	'}'  shift 640
+	.  error
 
 
 state 614
-	field_declarator:  attributes0 type_spec declarators field_attr_var.    (279)
+	conditional_exp:  logical_or_exp '?' integer_const_exp ':' conditional_exp.    (161)
 
-	.  reduce 279 (src line 2170)
+	.  reduce 161 (src line 1359)
 
 
 state 615
+	field_declarator:  attributes0 type_spec declarators field_attr_var.    (279)
+
+	.  reduce 279 (src line 2171)
+
+
+state 616
 	field_attr_var:  '='.attr_var 
-	attr_var: .    (352)
+	attr_var: .    (353)
 
 	SIZEOF  shift 226
 	INT_LITERAL  shift 225
@@ -6593,7 +6600,7 @@ state 615
 	'('  shift 229
 	'~'  shift 223
 	'!'  shift 224
-	.  reduce 352 (src line 2706)
+	.  reduce 353 (src line 2711)
 
 	integer_const_exp  goto 395
 	conditional_exp  goto 208
@@ -6609,92 +6616,92 @@ state 615
 	multiplicative_exp  goto 218
 	unary_exp  goto 219
 	primary_exp  goto 220
-	attr_var  goto 640
-
-state 616
-	tagged_union:  UNION tag union_switch union_name '{' union_body '}'.    (293)
-
-	.  reduce 293 (src line 2272)
-
+	attr_var  goto 641
 
 state 617
-	union_body:  union_body union_case.    (299)
+	tagged_union:  UNION tag union_switch union_name '{' union_body '}'.    (293)
 
-	.  reduce 299 (src line 2324)
+	.  reduce 293 (src line 2273)
 
 
 state 618
-	union_case:  union_case_label1 union_arm.    (304)
+	union_body:  union_body union_case.    (299)
 
-	.  reduce 304 (src line 2350)
+	.  reduce 299 (src line 2325)
 
 
 state 619
-	union_case_label1:  union_case_label1 union_case_label.    (307)
+	union_case:  union_case_label1 union_arm.    (304)
 
-	.  reduce 307 (src line 2368)
+	.  reduce 304 (src line 2351)
 
 
 state 620
+	union_case_label1:  union_case_label1 union_case_label.    (307)
+
+	.  reduce 307 (src line 2369)
+
+
+state 621
 	default_case:  DEFAULT ':'.union_arm 
 	attributes0: .    (55)
 
 	';'  shift 384
 	'['  shift 37
-	.  reduce 55 (src line 755)
+	.  reduce 55 (src line 756)
 
 	attributes0  goto 375
 	attributes1  goto 30
 	field_declarator  goto 385
-	union_arm  goto 641
-
-state 621
-	union_case_label:  CASE const_exp.':' 
-
-	':'  shift 642
-	.  error
-
+	union_arm  goto 642
 
 state 622
-	union_case_label_n_e:  '[' CASE '(' const_exp1.')' ']' 
-	const_exp1:  const_exp1.',' const_exp 
+	union_case_label:  CASE const_exp.':' 
 
-	')'  shift 643
-	','  shift 644
+	':'  shift 643
 	.  error
 
 
 state 623
-	const_exp1:  const_exp.    (312)
+	union_case_label_n_e:  '[' CASE '(' const_exp1.')' ']' 
+	const_exp1:  const_exp1.',' const_exp 
 
-	.  reduce 312 (src line 2400)
+	')'  shift 644
+	','  shift 645
+	.  error
 
 
 state 624
-	default_case_n_e:  '[' DEFAULT ']' union_arm.    (315)
+	const_exp1:  const_exp.    (312)
 
-	.  reduce 315 (src line 2417)
+	.  reduce 312 (src line 2401)
 
 
 state 625
-	union_switch:  SWITCH '(' switch_type_spec IDENT ')'.    (287)
+	default_case_n_e:  '[' DEFAULT ']' union_arm.    (315)
 
-	.  reduce 287 (src line 2236)
+	.  reduce 315 (src line 2418)
 
 
 state 626
-	range_declarator:  '(' integer_const_exp ',' integer_const_exp ')'.    (348)
+	union_switch:  SWITCH '(' switch_type_spec IDENT ')'.    (287)
 
-	.  reduce 348 (src line 2668)
+	.  reduce 287 (src line 2237)
 
 
 state 627
-	op_declarator:  attributes0 simple_type_spec IDENT '(' param_declarators1 ')'.    (361)
+	range_declarator:  '(' integer_const_exp ',' integer_const_exp ')'.    (349)
 
-	.  reduce 361 (src line 2754)
+	.  reduce 349 (src line 2673)
 
 
 state 628
+	op_declarator:  attributes0 simple_type_spec IDENT '(' param_declarators1 ')'.    (362)
+
+	.  reduce 362 (src line 2759)
+
+
+state 629
 	param_declarators1:  param_declarators1 ','.param_declarator 
 	sign: .    (259)
 
@@ -6722,13 +6729,13 @@ state 628
 	WCHAR_T  shift 321
 	IDENT  shift 310
 	'['  shift 37
-	.  reduce 259 (src line 2064)
+	.  reduce 259 (src line 2065)
 
 	struct_type  goto 331
 	union_type  goto 332
 	pipe_type  goto 335
 	enumeration_type  goto 333
-	type_spec  goto 603
+	type_spec  goto 604
 	tagged_struct  goto 32
 	tagged_struct_declarator  goto 27
 	constructed_type_spec  goto 330
@@ -6740,8 +6747,8 @@ state 628
 	simple_type_spec  goto 328
 	type_ident  goto 299
 	predefined_type_spec  goto 298
-	attributes1  goto 602
-	param_declarator  goto 645
+	attributes1  goto 603
+	param_declarator  goto 646
 	base_type_spec  goto 297
 	floating_pt_type  goto 300
 	integer_type  goto 301
@@ -6759,118 +6766,118 @@ state 628
 	integer_size  goto 76
 	international_character_type  goto 309
 
-state 629
-	op_declarator:  attributes0 simple_type_spec IDENT '(' void ')'.    (362)
-
-	.  reduce 362 (src line 2766)
-
-
 state 630
-	param_declarator:  attributes1 type_spec.declarator 
-	pointer_opt0: .    (354)
+	op_declarator:  attributes0 simple_type_spec IDENT '(' void ')'.    (363)
 
-	'*'  shift 466
-	.  reduce 354 (src line 2716)
+	.  reduce 363 (src line 2771)
 
-	declarator  goto 646
-	pointer_opt  goto 465
-	pointer_opt0  goto 464
 
 state 631
-	param_declarator:  type_spec declarator.    (368)
+	param_declarator:  attributes1 type_spec.declarator 
+	pointer_opt0: .    (355)
 
-	.  reduce 368 (src line 2806)
+	'*'  shift 467
+	.  reduce 355 (src line 2721)
 
+	declarator  goto 647
+	pointer_opt  goto 466
+	pointer_opt0  goto 465
 
 state 632
-	array_declarator:  direct_declarator '[' array_bounds_declarator.']' 
+	param_declarator:  type_spec declarator.    (369)
 
-	']'  shift 647
-	.  error
+	.  reduce 369 (src line 2811)
 
 
 state 633
-	array_bounds_declarator:  array_bound.    (333)
-	array_bound_pair:  array_bound.RNG array_bound 
+	array_declarator:  direct_declarator '[' array_bounds_declarator.']' 
 
-	RNG  shift 551
-	.  reduce 333 (src line 2580)
-
-
-state 634
-	array_bounds_declarator:  array_bound_pair.    (334)
-
-	.  reduce 334 (src line 2589)
-
-
-state 635
-	param_declarators1:  param_declarators1.',' param_declarator 
-	function_declarator:  direct_declarator '(' param_declarators1.')' 
-
-	')'  shift 648
-	','  shift 628
+	']'  shift 648
 	.  error
 
 
+state 634
+	array_bounds_declarator:  array_bound.    (333)
+	array_bound_pair:  array_bound.RNG array_bound 
+
+	RNG  shift 552
+	.  reduce 333 (src line 2581)
+
+
+state 635
+	array_bounds_declarator:  array_bound_pair.    (334)
+
+	.  reduce 334 (src line 2590)
+
+
 state 636
-	function_declarator:  direct_declarator '(' void.')' 
+	param_declarators1:  param_declarators1.',' param_declarator 
+	function_declarator:  direct_declarator '(' param_declarators1.')' 
 
 	')'  shift 649
+	','  shift 629
 	.  error
 
 
 state 637
-	direct_declarator:  '(' declarator ')'.    (214)
+	function_declarator:  direct_declarator '(' void.')' 
 
-	.  reduce 214 (src line 1761)
+	')'  shift 650
+	.  error
 
 
 state 638
+	direct_declarator:  '(' declarator ')'.    (214)
+
+	.  reduce 214 (src line 1762)
+
+
+state 639
 	union_type:  UNION union_switch union_name '{' union_body.'}' 
 	union_body:  union_body.union_case 
 
-	CASE  shift 583
-	DEFAULT  shift 582
-	'}'  shift 650
+	CASE  shift 584
+	DEFAULT  shift 583
+	'}'  shift 651
 	.  error
 
-	union_case  goto 617
-	union_case_label1  goto 579
-	union_case_label  goto 581
-	default_case  goto 580
-
-state 639
-	enumeration_type:  ENUM '{' enumeration1 comma '}'.    (320)
-
-	.  reduce 320 (src line 2448)
-
+	union_case  goto 618
+	union_case_label1  goto 580
+	union_case_label  goto 582
+	default_case  goto 581
 
 state 640
-	field_attr_var:  '=' attr_var.    (281)
+	enumeration_type:  ENUM '{' enumeration1 comma '}'.    (320)
 
-	.  reduce 281 (src line 2185)
+	.  reduce 320 (src line 2449)
 
 
 state 641
-	default_case:  DEFAULT ':' union_arm.    (314)
+	field_attr_var:  '=' attr_var.    (281)
 
-	.  reduce 314 (src line 2411)
+	.  reduce 281 (src line 2186)
 
 
 state 642
-	union_case_label:  CASE const_exp ':'.    (310)
+	default_case:  DEFAULT ':' union_arm.    (314)
 
-	.  reduce 310 (src line 2388)
+	.  reduce 314 (src line 2412)
 
 
 state 643
-	union_case_label_n_e:  '[' CASE '(' const_exp1 ')'.']' 
+	union_case_label:  CASE const_exp ':'.    (310)
 
-	']'  shift 651
-	.  error
+	.  reduce 310 (src line 2389)
 
 
 state 644
+	union_case_label_n_e:  '[' CASE '(' const_exp1 ')'.']' 
+
+	']'  shift 652
+	.  error
+
+
+state 645
 	const_exp1:  const_exp1 ','.const_exp 
 
 	NULL  shift 205
@@ -6890,7 +6897,7 @@ state 644
 	.  error
 
 	string_literal  goto 203
-	const_exp  goto 652
+	const_exp  goto 653
 	integer_const_exp  goto 202
 	conditional_exp  goto 208
 	logical_or_exp  goto 209
@@ -6906,63 +6913,63 @@ state 644
 	unary_exp  goto 219
 	primary_exp  goto 220
 
-state 645
-	param_declarators1:  param_declarators1 ',' param_declarator.    (363)
-
-	.  reduce 363 (src line 2772)
-
-
 state 646
-	param_declarator:  attributes1 type_spec declarator.    (367)
+	param_declarators1:  param_declarators1 ',' param_declarator.    (364)
 
-	.  reduce 367 (src line 2792)
+	.  reduce 364 (src line 2777)
 
 
 state 647
-	array_declarator:  direct_declarator '[' array_bounds_declarator ']'.    (331)
+	param_declarator:  attributes1 type_spec declarator.    (368)
 
-	.  reduce 331 (src line 2550)
+	.  reduce 368 (src line 2797)
 
 
 state 648
-	function_declarator:  direct_declarator '(' param_declarators1 ')'.    (371)
+	array_declarator:  direct_declarator '[' array_bounds_declarator ']'.    (331)
 
-	.  reduce 371 (src line 2824)
+	.  reduce 331 (src line 2551)
 
 
 state 649
-	function_declarator:  direct_declarator '(' void ')'.    (372)
+	function_declarator:  direct_declarator '(' param_declarators1 ')'.    (372)
 
-	.  reduce 372 (src line 2833)
+	.  reduce 372 (src line 2829)
 
 
 state 650
-	union_type:  UNION union_switch union_name '{' union_body '}'.    (284)
+	function_declarator:  direct_declarator '(' void ')'.    (373)
 
-	.  reduce 284 (src line 2201)
+	.  reduce 373 (src line 2838)
 
 
 state 651
-	union_case_label_n_e:  '[' CASE '(' const_exp1 ')' ']'.    (311)
+	union_type:  UNION union_switch union_name '{' union_body '}'.    (284)
 
-	.  reduce 311 (src line 2394)
+	.  reduce 284 (src line 2202)
 
 
 state 652
+	union_case_label_n_e:  '[' CASE '(' const_exp1 ')' ']'.    (311)
+
+	.  reduce 311 (src line 2395)
+
+
+state 653
 	const_exp1:  const_exp1 ',' const_exp.    (313)
 
-	.  reduce 313 (src line 2404)
+	.  reduce 313 (src line 2405)
 
 
-170 terminals, 150 nonterminals
-378 grammar rules, 653/16000 states
+171 terminals, 150 nonterminals
+379 grammar rules, 654/16000 states
 0 shift/reduce, 0 reduce/reduce conflicts reported
 199 working sets used
 memory: parser 1409/240000
 332 extra closures
-1452 shift entries, 22 exceptions
+1453 shift entries, 22 exceptions
 341 goto entries
 954 entries saved by goto default
-Optimizer space used: output 1144/240000
-1144 table entries, 156 zero
-maximum spread: 170, maximum offset: 644
+Optimizer space used: output 1149/240000
+1149 table entries, 160 zero
+maximum spread: 171, maximum offset: 645

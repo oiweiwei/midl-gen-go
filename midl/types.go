@@ -547,6 +547,9 @@ func (t *TypeAttr) Merge(tt *TypeAttr) *TypeAttr {
 	if tt.Format.MultiSize {
 		t.Format.MultiSize = tt.Format.MultiSize
 	}
+	if tt.Format.LittleEndian {
+		t.Format.LittleEndian = tt.Format.LittleEndian
+	}
 	if t.Pointer == PointerTypeNone || (tt.Pointer != PointerTypeNone && tt.Pointer != PointerTypeRefWeak) {
 		// keep track of older pointer information.
 		if t.Pointer != PointerTypeNone {
@@ -707,12 +710,16 @@ func max(noSizeLimit bool, exprs ...[]Expr) int {
 
 func (f *FieldAttr) TypeAttr() *TypeAttr {
 	if f != nil {
+		// a member mark stays on the member: the use-site layer must not make the
+		// type of the member little-endian as a whole (GenLittleEndianScope).
+		format := f.Format
+		format.LittleEndian = false
 		return &TypeAttr{
 			SwitchType: f.SwitchType,
 			Range:      f.Range,
 			Pointer:    f.Pointer,
 			Usage:      f.Usage,
-			Format:     f.Format,
+			Format:     format,
 			IsLayout:   f.IsLayout,
 		}
 	}
@@ -732,6 +739,10 @@ type Format struct {
 	Rune           bool
 	Hex            bool
 	PreserveNull   bool
+	// LittleEndian is format(little_endian): the type, or the member / union arm and its
+	// deferred referents, are coded little-endian whatever the drep of the PDU (MS-OAUT,
+	// [SPEC ms-oaut 2.2.23.1], [SPEC ms-oaut 2.2.29.1]).
+	LittleEndian bool
 }
 
 type Direction struct {
