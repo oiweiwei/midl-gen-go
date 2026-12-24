@@ -72,6 +72,12 @@ func alignment(c *desc.Cursor, opaque bool) int {
 			return 4
 		}
 		return 2
+	case t.Is(midl.TypeInt32_64) || t.Is(midl.TypeUint32_64):
+		// __int3264 is long in NDR20 and hyper in NDR64 [SPEC ms-rpce 2.2.4.1.2] (EXP-MIDL-007).
+		if opaque {
+			return 4
+		}
+		return PointerAlign
 	case t.IsPrimitiveType():
 		return midl.PrimitiveTypeSize(t.Kind)
 	case t.Is(midl.TypePointer):

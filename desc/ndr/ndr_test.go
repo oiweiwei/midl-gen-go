@@ -54,6 +54,13 @@ func TestAlignment(t *testing.T) {
 		// part of the alignment, but is added for the opaque case (5 + 1).
 		{"pointer", `typedef struct S { long *p; } S;`, ndr.PointerAlign + 1},
 		{"pointer beats long", `typedef struct S { long a; long *p; } S;`, ndr.PointerAlign + 4},
+		// __int3264 is long in NDR20 and hyper in NDR64 (EXP-MIDL-007); opaque it stays 4.
+		{"int3264", `typedef struct S { char a; __int3264 b; } S;`, ndr.PointerAlign + 4},
+		{"unsigned int3264", `typedef struct S { short a; unsigned __int3264 b; } S;`, ndr.PointerAlign + 4},
+		{"int3264 array", `typedef struct S { char a; __int3264 b[3]; } S;`, ndr.PointerAlign + 4},
+		{"conformant int3264", `typedef struct S { long n; [size_is(n)] __int3264 b[]; } S;`, ndr.PointerAlign + 4},
+		{"hyper beats int3264", `typedef struct S { __int3264 a; hyper b; } S;`, 8},
+		{"union arm int3264", `typedef struct S { long k; [switch_is(k)] union { [case(1)] __int3264 a; [case(2)] char b; } u; } S;`, ndr.PointerAlign + 4},
 	} {
 		typ := structOf(t, tc.decls, "S")
 		if got := ndr.Alignment(desc.OfType(typ)); got != tc.want {
