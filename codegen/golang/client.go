@@ -482,27 +482,7 @@ func (p *Generator) GenCallClient(ctx *emit.Env, iff *midl.Interface) {
 			p.P("out", ":=", p.Amp(p.OpName(ctx, op, emit.OutParam)+"{}"))
 			p.P(p.B("out."+p.XXX()+"FromOp", "ctx", "op"))
 
-			if !op.Type.Is(midl.TypeVoid) {
-
-				param := p.OperationReturnValue(ctx, op)
-
-				field := &midl.Field{
-					Name:  param.Name,
-					Type:  param.Type,
-					Attrs: param.Attrs.FieldAttr,
-				}
-
-				cmp := "!="
-
-				if field.Type.IsSigned() {
-					cmp = "<"
-				}
-
-				ret := "op." + emit.GoParamName(ctx.WithOwner(op.Name), param)
-				p.If(goprint.Tokens(ret, cmp, p.GoTypeZeroValue(ctx, nil, field, desc.Of(field))), func() {
-					p.P("return", "out", ",", "&call.ReturnError{OpName: op.OpName(), Value:", ret+"}")
-				})
-			}
+			p.GenReturnError(ctx, op)
 
 			p.P("return", "out, nil")
 		})
@@ -543,6 +523,24 @@ func (p *Generator) GenCallClient(ctx *emit.Env, iff *midl.Interface) {
 	p.P("//", "New"+n, "returns the client over cc; opts apply to every call before the per-call options.")
 	p.Function(goprint.Tokens(p.B("New"+n, "ctx context.Context", "cc call.Invoker", "opts ...call.CallOption"), p.B("", n, "error")), func() {
 		p.P("return", p.Amp(dn+"{cc: cc, opts: opts}"), ",", "nil")
+	})
+}
+
+// GenReturnError generates the go-dcerpc check of the operation's return value: a failing
+// value (non-zero, negative when signed) returns out with a *call.ReturnError.
+func (p *Generator) GenReturnError(ctx *emit.Env, op *midl.Operation) {
+	if op.Type.Is(midl.TypeVoid) {
+		return
+	}
+	param := p.OperationReturnValue(ctx, op)
+	field := &midl.Field{Name: param.Name, Type: param.Type, Attrs: param.Attrs.FieldAttr}
+	cmp := "!="
+	if field.Type.IsSigned() {
+		cmp = "<"
+	}
+	ret := "op." + emit.GoParamName(ctx.WithOwner(op.Name), param)
+	p.If(goprint.Tokens(ret, cmp, p.GoTypeZeroValue(ctx, nil, field, desc.Of(field))), func() {
+		p.P("return", "out", ",", "&call.ReturnError{OpName: op.OpName(), Value:", ret+"}")
 	})
 }
 

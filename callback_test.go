@@ -64,5 +64,40 @@ func TestCallbackEmission(t *testing.T) {
 		if strings.Contains(client, "Notify(") {
 			t.Errorf("%s: the callback must not be on the client", name)
 		}
+		if strings.Contains(server, "CallbackClient") {
+			t.Errorf("%s: the go-msrpc target has no callback client", name)
+		}
+	}
+}
+
+// On the go-dcerpc target the server side gets a callback client over call.CallbackOperation.
+func TestCallbackClientGoDCERPC(t *testing.T) {
+	dir, err := filepath.Abs("testdata/callback")
+	if err != nil {
+		t.Fatal(err)
+	}
+	p, err := golang.New(golang.Options{Session: midl.NewSession(midl.WithInclude(dir)), ImportsPath: "x/", Format: true, Target: "go-dcerpc"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	files, err := p.Gen(context.Background(), filepath.Join(dir, "cbtest.idl"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var server string
+	for _, f := range files {
+		if filepath.Base(f.Name) == "server.go" {
+			server = string(f.Content)
+		}
+	}
+	for _, want := range []string{
+		"type CbtestCallbackClient interface",
+		"func NewCbtestCallbackClient(sc *call.ServerCall) CbtestCallbackClient",
+		"call.CallbackOperation(ctx, o.sc, op)",
+		"Notify(ctx context.Context, in *NotifyRequest) (*NotifyResponse, error)",
+	} {
+		if !strings.Contains(server, want) {
+			t.Errorf("server.go misses %q", want)
+		}
 	}
 }

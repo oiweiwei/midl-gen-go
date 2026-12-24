@@ -225,6 +225,9 @@ func (serverFeature) Interface(ctx *emit.Env, p *Generator, iff *midl.Interface,
 	p.GenServerHandle(ctx, iff)
 	p.GenUnplementedServer(ctx, iff)
 	p.GenCallbackServer(ctx, iff)
+	if p.Target.IsGoDCERPC() {
+		p.GenCallbackClient(ctx, iff)
+	}
 }
 
 // GenServerCase generates the dispatcher case of the operation.
@@ -349,6 +352,66 @@ func (p *Generator) GenCallbackServer(ctx *emit.Env, iff *midl.Interface) {
 	p.GenUnimplementedMethods(ctx, "Unimplemented"+n, iff.Body.Callbacks)
 	p.P()
 	p.P("var", "_", n, "=", p.B("", "*Unimplemented"+n), p.B("", "nil"))
+}
+
+// GenCallbackClient generates the caller of the [callback] operations on the go-dcerpc
+// target: New<Iface>CallbackClient(sc) calls them, from inside the server method serving sc,
+// on the client of that call (call.CallbackOperation, the same connection and security
+// context); a callback with an [out] pipe returns call.ErrCallbackPipes.
+func (p *Generator) GenCallbackClient(ctx *emit.Env, iff *midl.Interface) {
+
+	if len(iff.Body.Callbacks) == 0 {
+		return
+	}
+
+	n := emit.GoName(ctx, iff.Name) + "CallbackClient"
+	dn := p.XXX() + "Default" + n
+
+	p.P()
+	p.P("//", n, "calls the [callback] operations of", iff.Name, "on the client of a served call.")
+	p.Interface(n, func() {
+		p.GenServerMethods(ctx, iff.Body.Callbacks)
+	})
+
+	p.P()
+	p.Structure(dn, func() {
+		p.P("sc", "*call.ServerCall")
+	})
+
+	for _, op := range iff.Body.Callbacks {
+
+		if p.IsUnusedOp(op.Name) {
+			continue
+		}
+
+		p.P()
+		p.Method("o *"+dn, goprint.Tokens(p.B(p.MethodName(ctx, op),
+			"ctx context.Context", "in *"+p.OpName(ctx, op, emit.InParam),
+		), p.B("",
+			"*"+p.OpName(ctx, op, emit.OutParam), "error",
+		)), func() {
+			if p.HasOutPipe(op) {
+				p.P("return", "nil, call.ErrCallbackPipes") // no evidence a callback [out] pipe can work (pipes.md sec 7)
+				return
+			}
+			p.P("op", ":=", p.B("in."+p.XXX()+"ToOp", "ctx", "nil"))
+			p.If(goprint.Tokens("err :=", p.B("call.CallbackOperation", "ctx", "o.sc", "op"), "; err != nil"), func() {
+				p.P("return", "nil, err")
+			})
+			p.P("out", ":=", p.Amp(p.OpName(ctx, op, emit.OutParam)+"{}"))
+			p.P(p.B("out."+p.XXX()+"FromOp", "ctx", "op"))
+
+			p.GenReturnError(ctx, op)
+
+			p.P("return", "out, nil")
+		})
+	}
+
+	p.P()
+	p.P("//", "New"+n, "returns the callback client of the call sc serves.")
+	p.Function(goprint.Tokens(p.B("New"+n, "sc *call.ServerCall"), n), func() {
+		p.P("return", p.Amp(dn+"{sc: sc}"))
+	})
 }
 
 // GenServerRegister generates Register<n>, which registers the dispatcher on a go-msrpc
