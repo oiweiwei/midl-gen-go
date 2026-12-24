@@ -508,6 +508,18 @@ func (p *Generator) GenCallClient(ctx *emit.Env, iff *midl.Interface) {
 		})
 	}
 
+	if iff.IsObject() && iff.Base != nil {
+		// the base client calls the base methods on the same IPID and through the derived
+		// interface's context: the derived interface id goes first, an outer one overrides it.
+		bctx := p.WithInterfaceBaseNamer(ctx, iff)
+		p.P()
+		p.Method("o *"+dn, goprint.Tokens(p.B(emit.GoName(bctx, iff.BaseName)), p.GoInterfaceTypeName(bctx, iff.Base, func(n string) string { return n + "Client" })), func() {
+			p.P("opts", ":=", p.B("append", "[]call.CallOption{"+p.B("call.WithInterface", p.SyntaxName(ctx, iff)+".IfUUID")+"}", "o.opts..."))
+			p.P("cli, _", ":=", p.B(p.GoInterfaceTypeName(bctx, iff.Base, func(n string) string { return "New" + n + "Client" }), "context.Background()", "o.cc", "opts..."))
+			p.P("return", "cli")
+		})
+	}
+
 	pipes, _ := p.PipeOps(iff.Body.Operations)
 	for _, op := range pipes {
 		m := p.MethodName(ctx, op)
@@ -559,7 +571,7 @@ func (clientFeature) Interface(ctx *emit.Env, p *Generator, iff *midl.Interface,
 }
 
 func (clientFeature) File(ctx *emit.Env, p *Generator, f *midl.File) {
-	if f.IsDCOM() {
+	if f.IsDCOM() && !p.Target.IsGoDCERPC() { // go-dcerpc: object clients are built on an IPID by the dcom package
 		p.Reset(ctx, f, "client")
 		p.GenClientSet(ctx, f)
 	}

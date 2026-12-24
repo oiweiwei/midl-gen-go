@@ -40,10 +40,34 @@ func TestGoDCERPCTarget(t *testing.T) {
 			}
 		}
 	}
-	if _, err := GenFixture(t, emit.TargetGoDCERPC, "fx_obj"); err == nil || !strings.Contains(err.Error(), "not supported") {
-		t.Errorf("object interface on the go-dcerpc target: %v, want a refusal", err)
+	// an object interface needs the DCOM types (IID); the stub without This / That is checked
+	// on ms-dcom.idl by the regeneration gate
+	if _, err := GenFixture(t, emit.TargetGoDCERPC, "fx_obj"); err == nil || !strings.Contains(err.Error(), "needs ms-dcom.idl") {
+		t.Errorf("object interface without ms-dcom.idl on the go-dcerpc target: %v, want a refusal", err)
+	}
+	obj, err := GenFixture(t, emit.TargetGoDCERPC, "fx_objiid")
+	if err != nil {
+		t.Fatalf("object interface on the go-dcerpc target: %v", err)
+	}
+	for name, text := range obj {
+		for _, bad := range []string{"ORPCThis", "ORPCThat", "This *", "That *", "dcom.HasIPID", "dcerpc."} {
+			if strings.Contains(text, bad) {
+				t.Errorf("%s: object stub contains %q", name, bad)
+			}
+		}
+	}
+	if !strings.Contains(obj["v0.go"], "func NewFxObjiidClient(ctx context.Context, cc call.Invoker, opts ...call.CallOption) (FxObjiidClient, error) {") {
+		t.Errorf("object client: no call.Invoker constructor in %v", keys(obj))
 	}
 	if _, err := golang.New(golang.Options{Target: "nope"}); err == nil {
 		t.Error("unknown target accepted")
 	}
+}
+
+func keys(m map[string]string) []string {
+	var ks []string
+	for k := range m {
+		ks = append(ks, k)
+	}
+	return ks
 }

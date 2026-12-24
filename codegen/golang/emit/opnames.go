@@ -96,7 +96,9 @@ func (p *Emitter) OperationParams(ctx *Env, op *midl.Operation) []*midl.Param {
 		params = append(params, p.OperationReturnValue(ctx, op))
 	}
 
-	if !ctx.Interface.IsObject() {
+	if !ctx.Interface.IsObject() || p.Target.IsGoDCERPC() {
+		// go-dcerpc: ORPCTHIS / ORPCTHAT are written by the dcom call option through the
+		// stub's own writer (call.Call.Implicit), the stub does not declare them.
 		return params
 	}
 

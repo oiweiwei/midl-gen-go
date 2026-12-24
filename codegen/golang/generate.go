@@ -52,12 +52,12 @@ func (p *Generator) GenFile(ctx *emit.Env, fn string, f *midl.File) error {
 	}
 
 	if p.Target.IsGoDCERPC() {
-		if f.IsDCOM() || len(f.ComClasses) > 0 || len(f.Libraries) > 0 {
-			return fmt.Errorf("target %s: DCOM files are not supported yet", p.Target)
+		if len(f.Libraries) > 0 {
+			return fmt.Errorf("target %s: type libraries are not supported yet", p.Target)
 		}
 		for _, iff := range f.Interfaces {
-			if iff.IsObject() {
-				return fmt.Errorf("target %s: object interface %s is not supported yet", p.Target, iff.Name)
+			if iff.IsObject() && (p.Session.LookupType("IID") == nil || p.Session.LookupType("MInterfacePointer") == nil) {
+				return fmt.Errorf("target %s: object interface %s needs ms-dcom.idl imported (IID, MInterfacePointer)", p.Target, iff.Name)
 			}
 			for _, op := range append(append([]*midl.Operation(nil), iff.Body.Operations...), iff.Body.Callbacks...) {
 				for _, param := range op.Params {
