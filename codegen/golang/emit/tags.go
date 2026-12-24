@@ -1,6 +1,7 @@
 package emit
 
 import (
+	"go/token"
 	"strings"
 
 	"github.com/oiweiwei/midl-gen-go/midl"
@@ -48,7 +49,8 @@ func (p *Emitter) GenTag(ctx *Env, field *midl.Field) string {
 	}
 
 	n := GoSnakeCase(ctx, field.Name)
-	if n == "_" {
+	// go vet structtag rejects a json tag on an unexported (reserved) field.
+	if n == "_" || (p.Target.IsGoDCERPC() && !token.IsExported(GoFieldName(ctx, field))) {
 		return "`idl:\"" + strings.Join(tag, ";") + "\"`"
 	}
 

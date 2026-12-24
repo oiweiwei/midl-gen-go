@@ -1,0 +1,8 @@
+[uuid(11111111-0000-0000-0000-000000000020), version(1.0), pointer_default(unique)]
+interface jt
+{
+    /* a reserved field that sizes another one is renamed in lower case (go-msrpc srvs shi502_reserved) is an unexported field. */
+    typedef struct { long count; unsigned long reserved; [size_is(reserved)] byte *sd; } R;
+
+    long r1([in] handle_t h, [in] R *r);
+}

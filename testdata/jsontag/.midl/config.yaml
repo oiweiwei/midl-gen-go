@@ -1,0 +1,4 @@
+gonames:
+  global:
+    rename:
+      reserved: [sd, length]
