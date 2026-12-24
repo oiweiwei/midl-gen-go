@@ -17,22 +17,15 @@ func (p *Generator) GenServerHandle(ctx *emit.Env, iff *midl.Interface) {
 	w := p.W()
 
 	handleParams := []goprint.Param{goprint.Named("ctx", "context.Context"), goprint.Named("opNum", "int"), goprint.Named("r", "ndr.Reader")}
-	handleResults := []goprint.Param{goprint.Unnamed("dcerpc.Operation"), goprint.Unnamed("error")}
+	handleResults := []goprint.Param{goprint.Unnamed(p.ServerOperationType()), goprint.Unnamed("error")}
 
-	w.Blank()
-	w.Func(goprint.Func{
-		Name:   "Register" + n,
-		Params: []goprint.Param{goprint.Named("conn", "dcerpc.Conn"), goprint.Named("o", n), goprint.Named("opts", "...dcerpc.Option")},
-	}, func() {
-		w.Line(goprint.Call("conn.RegisterServer", goprint.Call("New"+n+"Handle", "o"),
-			goprint.Call("append", "opts", goprint.Call("dcerpc.WithAbstractSyntax", p.SyntaxName(ctx, iff)))+"..."))
-	})
+	p.GenServerRegister(ctx, iff, n)
 
 	w.Blank()
 	w.Func(goprint.Func{
 		Name:    "New" + n + "Handle",
 		Params:  []goprint.Param{goprint.Named("o", n)},
-		Results: []goprint.Param{goprint.Unnamed("dcerpc.ServerHandle")},
+		Results: []goprint.Param{goprint.Unnamed(p.ServerHandleType())},
 	}, func() {
 		w.Block("return "+goprint.Func{Params: handleParams, Results: handleResults}.Signature(), func() {
 			w.Return(goprint.Call(n+"Handle", "ctx", "o", "opNum", "r"))
@@ -68,6 +61,110 @@ func (p *Generator) GenServerHandle(ctx *emit.Env, iff *midl.Interface) {
 		})
 
 		w.Return("nil", "nil")
+	})
+
+	if p.Target.IsGoDCERPC() {
+		p.GenServerPipeHandle(ctx, iff, n)
+	}
+}
+
+// HasOutPipe reports an operation with an [out] pipe.
+func (p *Generator) HasOutPipe(op *midl.Operation) bool {
+	for _, param := range op.Params {
+		if param.IsPipe() && param.Attrs.Direction.Out {
+			return true
+		}
+	}
+	return false
+}
+
+// PipeOps returns the operations with pipes and those with an [in] pipe.
+func (p *Generator) PipeOps(ops []*midl.Operation) ([]*midl.Operation, []*midl.Operation) {
+	var all, in []*midl.Operation
+	for _, op := range ops {
+		if p.IsUnusedOp(op.Name) {
+			continue
+		}
+		hasPipe, hasIn := false, false
+		for _, param := range op.Params {
+			if param.IsPipe() {
+				hasPipe = true
+				hasIn = hasIn || param.Attrs.Direction.In
+			}
+		}
+		if hasPipe {
+			all = append(all, op)
+		}
+		if hasIn {
+			in = append(in, op)
+		}
+	}
+	return all, in
+}
+
+// GenServerPipeHandle generates, for an interface with pipe operations, New<n>PipeHandle (a
+// call.ServerPipeHandle: the pipe operations streamed, the others through New<n>Handle), the
+// streaming dispatcher <n>PipeHandle and <n>InPipes (the opnums the engine hands over
+// fragment by fragment, co.Registration.Streaming).
+func (p *Generator) GenServerPipeHandle(ctx *emit.Env, iff *midl.Interface, n string) {
+	pipes, ins := p.PipeOps(iff.Body.Operations)
+	if len(pipes) == 0 {
+		return
+	}
+	p.P()
+	p.P("//", "New"+n+"PipeHandle", "returns", "the", "dispatcher", "that", "streams", "the", "pipe", "operations;", "register", "it", "as", "the", "handler:")
+	p.P("//", "its", "Streaming", "method", "lists", "the", "opnums", "with", "[in]", "pipes.")
+	p.Function("New"+n+"PipeHandle(o "+n+") call.ServerPipeHandle", func() {
+		p.Composite("return call.ServerPipeHandle", func() {
+			p.P("Buffered:", "New"+n+"Handle(o),")
+			p.Composite("Pipe: func(ctx context.Context, opNum int, s *call.ServerPipes) (call.PipeOperation, error)", func() {
+				p.P("return", n+"PipeHandle(ctx, o, opNum, s)")
+			}, ",")
+			p.P("InPipes:", n+"InPipes,")
+		}, "")
+	})
+	p.P()
+	p.P("//", n+"PipeHandle", "serves", "the", "pipe", "operations", "streaming;", "nil", "for", "the", "others.")
+	p.Function(n+"PipeHandle(ctx context.Context, o "+n+", opNum int, s *call.ServerPipes) (call.PipeOperation, error)", func() {
+		w := p.W()
+		w.Switch("opNum", func() {
+			for _, op := range pipes {
+				w.Line("case "+strconv.Itoa(op.OpNum)+":", "//", op.Name)
+				w.Line("op", ":=", goprint.Amp(p.OpName(ctx, op, emit.AnyParam))+"{}")
+				w.If("err := s.ReadHead(ctx, op); err != nil", func() {
+					w.Return("nil", "err")
+				})
+				w.Line("op.BindServerPipes(ctx, s)")
+				w.Line("req", ":=", goprint.Amp(p.OpName(ctx, op, emit.InParam)+"{}"))
+				w.Line("req." + goprint.Call(p.XXX()+"FromOp", "ctx", "op"))
+				w.Line("resp, err", ":=", goprint.Call("o."+p.MethodName(ctx, op), "ctx", "req"))
+				w.If("call.IsPipeAsync(err)", func() {
+					w.Line("resp, err", "=", "call.WaitPipe[*"+p.OpName(ctx, op, emit.OutParam)+"](ctx)")
+				})
+				w.Return("resp."+p.XXX()+"ToOp(ctx, op)", "err")
+			}
+		})
+		w.Return("nil", "nil")
+	})
+	p.P()
+	p.P("//", n+"InPipes", "reports", "the", "opnums", "with", "[in]", "pipes.")
+	p.Function(n+"InPipes(opNum uint16) bool", func() {
+		if len(ins) == 0 {
+			p.P("return", "false")
+			return
+		}
+		nums := ""
+		for i, op := range ins {
+			if i > 0 {
+				nums += ", "
+			}
+			nums += strconv.Itoa(op.OpNum)
+		}
+		p.P("switch", "opNum", "{")
+		p.P("case", nums+":")
+		p.P("return", "true")
+		p.P("}")
+		p.P("return", "false")
 	})
 }
 
@@ -188,7 +285,7 @@ func (p *Generator) GenUnimplementedMethods(ctx *emit.Env, n string, ops []*midl
 			continue
 		}
 		p.P("func", p.B("", n), p.B(p.MethodName(ctx, op), "context.Context", "*"+p.OpName(ctx, op, emit.InParam)),
-			p.B("", "*"+p.OpName(ctx, op, emit.OutParam), "error"), "{ return nil, dcerpc.ErrNotImplemented }")
+			p.B("", "*"+p.OpName(ctx, op, emit.OutParam), "error"), "{ return nil,", p.ErrNotImplemented(), "}")
 	}
 }
 
@@ -212,22 +309,15 @@ func (p *Generator) GenCallbackServer(ctx *emit.Env, iff *midl.Interface) {
 	w := p.W()
 
 	handleParams := []goprint.Param{goprint.Named("ctx", "context.Context"), goprint.Named("opNum", "int"), goprint.Named("r", "ndr.Reader")}
-	handleResults := []goprint.Param{goprint.Unnamed("dcerpc.Operation"), goprint.Unnamed("error")}
+	handleResults := []goprint.Param{goprint.Unnamed(p.ServerOperationType()), goprint.Unnamed("error")}
 
-	w.Blank()
-	w.Func(goprint.Func{
-		Name:   "Register" + n,
-		Params: []goprint.Param{goprint.Named("conn", "dcerpc.Conn"), goprint.Named("o", n), goprint.Named("opts", "...dcerpc.Option")},
-	}, func() {
-		w.Line(goprint.Call("conn.RegisterServer", goprint.Call("New"+n+"Handle", "o"),
-			goprint.Call("append", "opts", goprint.Call("dcerpc.WithAbstractSyntax", p.SyntaxName(ctx, iff)))+"..."))
-	})
+	p.GenServerRegister(ctx, iff, n)
 
 	w.Blank()
 	w.Func(goprint.Func{
 		Name:    "New" + n + "Handle",
 		Params:  []goprint.Param{goprint.Named("o", n)},
-		Results: []goprint.Param{goprint.Unnamed("dcerpc.ServerHandle")},
+		Results: []goprint.Param{goprint.Unnamed(p.ServerHandleType())},
 	}, func() {
 		w.Block("return "+goprint.Func{Params: handleParams, Results: handleResults}.Signature(), func() {
 			w.Return(goprint.Call(n+"Handle", "ctx", "o", "opNum", "r"))
@@ -242,6 +332,11 @@ func (p *Generator) GenCallbackServer(ctx *emit.Env, iff *midl.Interface) {
 	}, func() {
 		w.Switch("opNum", func() {
 			for _, op := range iff.Body.Callbacks {
+				if p.Target.IsGoDCERPC() && p.HasOutPipe(op) {
+					w.Line("case "+strconv.Itoa(op.OpNum)+":", "//", op.Name)
+					w.Return("nil", "call.ErrCallbackPipes") // no evidence a callback [out] pipe can work (pipes.md sec 7)
+					continue
+				}
 				p.GenServerCase(ctx, op)
 			}
 		})
@@ -254,4 +349,46 @@ func (p *Generator) GenCallbackServer(ctx *emit.Env, iff *midl.Interface) {
 	p.GenUnimplementedMethods(ctx, "Unimplemented"+n, iff.Body.Callbacks)
 	p.P()
 	p.P("var", "_", n, "=", p.B("", "*Unimplemented"+n), p.B("", "nil"))
+}
+
+// GenServerRegister generates Register<n>, which registers the dispatcher on a go-msrpc
+// connection. The go-dcerpc target has none: New<n>Handle returns a call.ServerHandle, a
+// call.Handler the application registers with its engine (co.Server) under the syntax.
+func (p *Generator) GenServerRegister(ctx *emit.Env, iff *midl.Interface, n string) {
+	if p.Target.IsGoDCERPC() {
+		return
+	}
+	w := p.W()
+	w.Blank()
+	w.Func(goprint.Func{
+		Name:   "Register" + n,
+		Params: []goprint.Param{goprint.Named("conn", "dcerpc.Conn"), goprint.Named("o", n), goprint.Named("opts", "...dcerpc.Option")},
+	}, func() {
+		w.Line(goprint.Call("conn.RegisterServer", goprint.Call("New"+n+"Handle", "o"),
+			goprint.Call("append", "opts", goprint.Call("dcerpc.WithAbstractSyntax", p.SyntaxName(ctx, iff)))+"..."))
+	})
+}
+
+// ServerHandleType is the type New<Iface>ServerHandle returns.
+func (p *Generator) ServerHandleType() string {
+	if p.Target.IsGoDCERPC() {
+		return "call.ServerHandle"
+	}
+	return "dcerpc.ServerHandle"
+}
+
+// ServerOperationType is the operation type the dispatcher returns.
+func (p *Generator) ServerOperationType() string {
+	if p.Target.IsGoDCERPC() {
+		return "ndr.Operation"
+	}
+	return "dcerpc.Operation"
+}
+
+// ErrNotImplemented is the error of an unimplemented server method.
+func (p *Generator) ErrNotImplemented() string {
+	if p.Target.IsGoDCERPC() {
+		return "call.ErrNotImplemented"
+	}
+	return "dcerpc.ErrNotImplemented"
 }

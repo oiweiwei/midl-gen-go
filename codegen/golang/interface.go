@@ -42,12 +42,21 @@ func (p *Generator) GenInterfaceID(ctx *emit.Env, iff *midl.Interface) {
 		p.P(emit.GoName(ctx, iff.Name)+"IID", "=", "&dcom.IID", emit.UUIDToGUID(iff.Attrs.UUID))
 	}
 
-	p.P("//", "Syntax UUID")
-	p.P(n+"UUID", "=", fmt.Sprintf("%#v", iff.Attrs.UUID))
 	ver := iff.Attrs.Version
 	if ver == nil {
 		ver = &midl.Version{Major: 0, Minor: 0}
 	}
+	if p.Target.IsGoDCERPC() {
+		p.P("//", "Syntax UUID")
+		p.P(n+"UUID", "=", p.B("wire.MustParseUUID", p.Q(iff.Attrs.UUID.String())))
+		p.P("//", "Syntax ID")
+		p.P(n+fmt.Sprintf("V%d_%d", ver.Major, ver.Minor), "=", "wire.SyntaxID{",
+			"IfUUID:", n+"UUID", ",", "IfVersion:", ver.Major, ",", "IfVersionMinor:", ver.Minor, "}")
+		p.P(")")
+		return
+	}
+	p.P("//", "Syntax UUID")
+	p.P(n+"UUID", "=", fmt.Sprintf("%#v", iff.Attrs.UUID))
 	p.P("//", "Syntax ID")
 	p.P(n+fmt.Sprintf("V%d_%d", ver.Major, ver.Minor), "=", "&dcerpc.SyntaxID{",
 		"IfUUID:", n+"UUID", ",", "IfVersionMajor:", ver.Major, ",", "IfVersionMinor:", ver.Minor, "}")

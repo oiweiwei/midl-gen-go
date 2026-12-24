@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/oiweiwei/midl-gen-go/codegen/goprint"
 	"github.com/oiweiwei/midl-gen-go/midl"
 	"github.com/oiweiwei/midl-gen-go/midl/uuid"
 	"github.com/oiweiwei/midl-gen-go/msdn/openspecs"
@@ -37,6 +38,8 @@ type Options struct {
 	// MSDNIndexerFile and MSDNIndexerExtraFile are the indexes of the documentation;
 	// without MSDNIndexerFile the code is generated without documentation.
 	MSDNIndexerFile, MSDNIndexerExtraFile string
+	// Target is the runtime of the generated code; empty is TargetGoMSRPC.
+	Target Target
 }
 
 // Emitter writes Go source: the part of the generator that does not know about
@@ -100,6 +103,7 @@ func (p *Emitter) Reset(ctx *Env, source interface{}, n ...string) {
 		p.out = NewFileBuffer(path, strings.ToLower(source.Name), n...)
 	}
 
+	p.out.Imports = goprint.NewImports(p.Target.Imports()...)
 	p.out.File = ctx.File
 }
 

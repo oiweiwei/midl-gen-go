@@ -1,0 +1,9 @@
+[uuid(11111111-0000-0000-0000-000000000010), version(1.0), pointer_default(unique)]
+interface fx_fix
+{
+    typedef struct { [range(1, 16)] long n; [range(0, 100)] unsigned long u; } R;
+    typedef struct { unsigned long max; unsigned long len; [size_is(max), length_is(len)] long v[]; } V;
+
+    long f1([in] handle_t h, [in, range(1, 500)] unsigned long count, [in] R *r, [out] V *v);
+    long f2([in] handle_t h, [in] unsigned long max, [out] unsigned long *len, [out, size_is(max), length_is(*len)] long arr[]);
+}

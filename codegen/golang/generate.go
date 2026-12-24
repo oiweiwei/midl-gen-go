@@ -8,6 +8,7 @@ import (
 
 	"github.com/oiweiwei/midl-gen-go/codegen/golang/emit"
 	"github.com/oiweiwei/midl-gen-go/desc"
+	ndrdesc "github.com/oiweiwei/midl-gen-go/desc/ndr"
 	"github.com/oiweiwei/midl-gen-go/logx"
 	"github.com/oiweiwei/midl-gen-go/midl"
 	"github.com/oiweiwei/midl-gen-go/msdn/openspecs"
@@ -48,6 +49,24 @@ func (p *Generator) GenFile(ctx *emit.Env, fn string, f *midl.File) error {
 
 	if f.IsEmpty() {
 		return nil
+	}
+
+	if p.Target.IsGoDCERPC() {
+		if f.IsDCOM() || len(f.ComClasses) > 0 || len(f.Libraries) > 0 {
+			return fmt.Errorf("target %s: DCOM files are not supported yet", p.Target)
+		}
+		for _, iff := range f.Interfaces {
+			if iff.IsObject() {
+				return fmt.Errorf("target %s: object interface %s is not supported yet", p.Target, iff.Name)
+			}
+			for _, op := range append(append([]*midl.Operation(nil), iff.Body.Operations...), iff.Body.Callbacks...) {
+				for _, param := range op.Params {
+					if err := p.CheckPipeParam(param); err != nil {
+						return fmt.Errorf("target %s: %s %s: %w", p.Target, op.Name, param.Name, err)
+					}
+				}
+			}
+		}
 	}
 
 	if p.MSDNIndexerFile != "" {
@@ -191,4 +210,28 @@ func (p *Generator) GenConst(ctx *emit.Env, c *midl.Const) {
 		return
 	}
 	p.P("var", emit.GoName(ctx, c.Name), "=", p.FormatConstExpr(ctx, c.Value, 0))
+}
+
+// CheckPipeParam refuses a pipe whose element is a pipe, a conformant or varying array, or a
+// struct containing one [SPEC c706 14.3.9], and an [in, out] pipe (the request and the
+// response would need two pipe objects in one field).
+func (p *Generator) CheckPipeParam(param *midl.Param) error {
+	if !param.IsPipe() {
+		return nil
+	}
+	if param.Attrs.Direction.In && param.Attrs.Direction.Out {
+		return fmt.Errorf("[in, out] pipe is not supported")
+	}
+	c := desc.Of(param.Field())
+	for !c.Is(midl.TypePipe) {
+		c = c.Next()
+	}
+	elem := desc.OfType(c.Type().Elem)
+	switch {
+	case elem.Is(midl.TypePipe):
+		return fmt.Errorf("pipe of pipes")
+	case ndrdesc.IsConformant(elem), ndrdesc.IsVarying(elem):
+		return fmt.Errorf("pipe element is (or contains) a conformant or varying array")
+	}
+	return nil
 }

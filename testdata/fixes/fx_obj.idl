@@ -1,0 +1,5 @@
+[uuid(11111111-0000-0000-0000-000000000011), version(1.0), object]
+interface fx_obj
+{
+    long g1([in] long x);
+}

@@ -1,0 +1,26 @@
+[uuid(11111111-0000-0000-0000-000000000030), version(1.0), pointer_default(unique)]
+interface fx_le
+{
+    /* MS-OAUT kind B: little-endian whatever the drep [SPEC ms-oaut 2.2.30.1 SAFEARRAYBOUND] */
+    typedef [format(little_endian)] struct { unsigned long cElements; long lLbound; [unique] unsigned long *p; } LE_BOUND;
+    typedef [format(little_endian), switch_type(unsigned long)] union { [case(1)] unsigned long a; [case(2)] unsigned short b; } LE_UNION;
+    typedef struct { unsigned long n; LE_BOUND bound; [switch_is(n)] LE_UNION u; unsigned long tail; } MIXED;
+
+    /* field and arm marks: _wireVARIANT, all members but _varUnion little-endian [SPEC ms-oaut 2.2.29.1] */
+    typedef [switch_type(unsigned short)] union {
+        [case(1)] unsigned long be;
+        [case(2)] [format(little_endian)] unsigned long le;
+        [case(3)] [format(little_endian), unique] unsigned long *lep;
+    } VAR_UNION;
+    typedef struct {
+        [format(little_endian)] unsigned long clSize;
+        [format(little_endian)] unsigned short vt;
+        [format(little_endian)] unsigned short wReserved1;
+        [switch_is(vt)] VAR_UNION varUnion;
+        [format(little_endian), unique] unsigned long *pTail;
+        unsigned long beTail;
+    } WIRE_VAR;
+
+    long Put([in] handle_t h, [in] MIXED *m, [out] MIXED *out);
+    long PutVar([in] handle_t h, [in] WIRE_VAR *v, [out] WIRE_VAR *out);
+}

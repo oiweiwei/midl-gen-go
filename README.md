@@ -41,6 +41,7 @@ midl-gen-go msdn     [flags] index-name [object-name...]
 | `--verbose` | `false` | Log progress and decisions (debug level) to stderr |
 | `--emit-trace` | `false` | Add trace comments to the generated code |
 | `--no-format` | `false` | Skip `gofmt` on generated files |
+| `--target` | `go-msrpc` | Runtime of the generated code: `go-msrpc` (`ndr`, `dcerpc`) or `go-dcerpc` (`go-dcerpc/ndr`, client and server glue on `go-dcerpc/call`, syntax ids as `go-dcerpc/wire` values; DCOM not supported yet) |
 
 Setting `--msdn-openspecs-indexer-file` to an empty string disables MSDN documentation
 fetching entirely. Generated files will have no doc-comments sourced from MS Open

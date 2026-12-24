@@ -85,6 +85,46 @@ func (p *TypeGenerator) GenFieldScoped(ctx *emit.Env, field *midl.Field, gen fun
 	p.Block("", gen)
 }
 
+// GenLittleEndianScope makes a format(little_endian) type code itself little-endian whatever the
+// drep of the PDU (MS-OAUT, [SPEC ms-oaut 2.2.23.1]; ndr-improvements.md D2): the previous
+// representation comes back when the method returns. go-dcerpc target only: go-msrpc's ndr
+// has no SetDataRepresentation, the attribute changes nothing there.
+func (p *TypeGenerator) GenLittleEndianScope(ctx *emit.Env) {
+	if !p.Target.IsGoDCERPC() || p.Layer() == nil || !p.Layer().Format.LittleEndian {
+		return
+	}
+	p.P("//", "format(little_endian):", "little-endian", "whatever", "the", "data", "representation", "of", "the", "PDU.")
+	p.P("defer", "w.SetDataRepresentation(w.SetDataRepresentation(ndr.DefaultDataRepresentation))")
+}
+
+// GenFieldLittleEndian emits gen inside a function literal that is little-endian whatever the
+// drep when the member carries format(little_endian) ([SPEC ms-oaut 2.2.29.1]: all _wireVARIANT
+// members but _varUnion); the members around it keep the drep of the stub. go-dcerpc only.
+func (p *TypeGenerator) GenFieldLittleEndian(ctx *emit.Env, field *midl.Field, gen func()) {
+	if !p.Target.IsGoDCERPC() || field.Attrs == nil || !field.Attrs.Format.LittleEndian {
+		gen()
+		return
+	}
+	p.P("//", "format(little_endian)", field.Name+":", "little-endian", "whatever", "the", "data", "representation", "of", "the", "PDU.")
+	p.P("if err := func() error {")
+	p.P("defer", "w.SetDataRepresentation(w.SetDataRepresentation(ndr.DefaultDataRepresentation))")
+	gen()
+	p.P("return nil")
+	p.P("}(); err != nil {")
+	p.P("return err")
+	p.P("}")
+}
+
+// GenFieldLittleEndianScope makes the deferred referent of a format(little_endian) member, or a
+// format(little_endian) union arm, little-endian for the rest of the enclosing function.
+func (p *TypeGenerator) GenFieldLittleEndianScope(ctx *emit.Env, field *midl.Field) {
+	if !p.Target.IsGoDCERPC() || field == nil || field.Attrs == nil || !field.Attrs.Format.LittleEndian {
+		return
+	}
+	p.P("//", "format(little_endian)", field.Name+":", "little-endian", "whatever", "the", "data", "representation", "of", "the", "PDU.")
+	p.P("defer", "w.SetDataRepresentation(w.SetDataRepresentation(ndr.DefaultDataRepresentation))")
+}
+
 func (p *TypeGenerator) GenStructMarshalNDR(ctx *emit.Env) {
 
 	trailingField := p.Struct().LastFieldIndex()
@@ -93,6 +133,7 @@ func (p *TypeGenerator) GenStructMarshalNDR(ctx *emit.Env) {
 	}
 
 	p.Method("o *"+p.GoTypeName, "MarshalNDR(ctx context.Context, w ndr.Writer) error", func() {
+		p.GenLittleEndianScope(ctx)
 		// prepare payload.
 		p.CheckErr("o." + p.XXX() + "PreparePayload(ctx)")
 		// write size information.
@@ -102,7 +143,9 @@ func (p *TypeGenerator) GenStructMarshalNDR(ctx *emit.Env) {
 		// marshal fields.
 		for i, field := range p.Struct().Fields {
 			// marshal field.
-			p.GenFieldScoped(ctx, field, func() { p.GenFieldMarshalNDR(ctx, field, desc.Of(field)) })
+			p.GenFieldLittleEndian(ctx, field, func() {
+				p.GenFieldScoped(ctx, field, func() { p.GenFieldMarshalNDR(ctx, field, desc.Of(field)) })
+			})
 			// add trailing gap.
 			if i == trailingField {
 				if f := desc.Of(field); ndr.PlainAlignment(f) != ndr.PlainAlignment(p.Cursor) {
@@ -152,30 +195,23 @@ func (p *TypeGenerator) GenFieldMarshalNDR(ctx *emit.Env, field *midl.Field, sco
 		if scopes.IsBool() && midl.PrimitiveTypeSize(scopes.Kind()) > 1 {
 			typeName := emit.GoPrimitiveTypeName(scopes.Kind())
 			p.IfElse(goprint.Tokens("!", name), func() {
-				p.CheckErr(p.B("w.WriteData", p.B(typeName, "0")))
+				p.GenWriteTyped("WriteData", p.B(typeName, "0"), typeName, "", "0")
 			}, func() {
-				p.CheckErr(p.B("w.WriteData", p.B(typeName, "1")))
+				p.GenWriteTyped("WriteData", p.B(typeName, "1"), typeName, "", "1")
 			})
-		} else if scopes.Is(midl.TypeInt32_64) {
-			p.CheckErr(p.B("w.WriteData", p.B("ndr.Int3264", name)))
-		} else if scopes.Is(midl.TypeUint32_64) {
-			p.CheckErr(p.B("w.WriteData", p.B("ndr.Uint3264", name)))
+		} else if typeName := PrimitiveWireTypeName(field, scopes); typeName != "" {
+			p.GenWriteTyped("WriteData", p.B(typeName, name), typeName, p.GoScopeTypeName(ctx, p.Layer(), field, scopes), name)
 		} else if field.Attrs.Format.Rune {
-			switch scopes.Kind() {
-			case midl.TypeChar, midl.TypeUChar, midl.TypeUint8:
-				p.CheckErr(p.B("w.WriteData", p.B("uint8", name)))
-			case midl.TypeWChar, midl.TypeUint16, midl.TypeInt16:
-				p.CheckErr(p.B("w.WriteData", p.B("uint16", name)))
-			}
+			// rune of another kind: nothing is written (as before).
 		} else {
-			p.CheckErr(p.B("w.WriteData", name))
+			p.GenWriteTyped("WriteData", name, emit.GoPrimitiveTypeName(scopes.Kind()), p.GoScopeTypeName(ctx, p.Layer(), field, scopes), name)
 		}
 
 	case scopes.Is(midl.TypeEnum):
 
 		// marshal enum.
 
-		p.CheckErr(p.B("w.WriteEnum", p.B(scopes.EnumType(), name)))
+		p.GenWriteTyped("WriteEnum", p.B(scopes.EnumType(), name), scopes.EnumType().String(), "enum", name)
 
 	case scopes.Is(midl.TypeUnion):
 
@@ -248,6 +284,8 @@ func (p *TypeGenerator) GenFieldMarshalNDR(ctx *emit.Env, field *midl.Field, sco
 			p.IfElse(goprint.Tokens(nullChk), func() {
 				fN := "_ptr_" + field.Name
 				p.Composite(goprint.Tokens(fN, ":= ndr.MarshalNDRFunc ( func(ctx context.Context, w ndr.Writer) error"), func() {
+					p.GenLittleEndianScope(ctx) // the referent is written after MarshalNDR returned
+					p.GenFieldLittleEndianScope(ctx, field)
 					p.GenFieldMarshalNDR(ctx, field, scopes.Next(), index...)
 					p.P("return nil")
 				}, ")")
@@ -266,6 +304,8 @@ func (p *TypeGenerator) GenFieldMarshalNDR(ctx *emit.Env, field *midl.Field, sco
 			p.IfElse(goprint.Tokens(name, "!=", p.GoTypeZeroValue(ctx, p.Layer(), field, scopes), sizeChk), func() {
 				fN := "_ptr_" + field.Name
 				p.Composite(goprint.Tokens(fN, ":= ndr.MarshalNDRFunc ( func(ctx context.Context, w ndr.Writer) error"), func() {
+					p.GenLittleEndianScope(ctx) // the referent is written after MarshalNDR returned
+					p.GenFieldLittleEndianScope(ctx, field)
 					p.GenFieldMarshalNDR(ctx, field, scopes.Next(), index...)
 					p.P("return nil")
 				}, ")")
@@ -318,6 +358,11 @@ func (p *TypeGenerator) GenFieldMarshalNDR(ctx *emit.Env, field *midl.Field, sco
 		})
 
 		p.GenZeroFieldMarshalNDR(ctx, field, scopes, index...)
+
+	case scopes.Is(midl.TypePipe) && p.Target.IsGoDCERPC():
+
+		p.P("//", "marshal", "pipe", field.Name)
+		p.CheckErr(p.B("call.MarshalPipe", "ctx", "w", "&"+p.GoScopeTypeName(ctx, p.Layer(), field, scopes, true)+"Codec", name, "0"))
 
 	case scopes.Is(midl.TypePipe):
 
@@ -570,4 +615,25 @@ func (p *TypeGenerator) GenWriteStringBuffer(ctx *emit.Env, scopes *desc.Cursor,
 	}
 
 	return varName
+}
+
+// PrimitiveWireTypeName returns the Go type a primitive field value is converted to before it is
+// written (ndr.Int3264 / ndr.Uint3264 for the 32/64-bit polymorphic types, uint8 / uint16 for a rune),
+// or "" when the value is written as its own Go type. The normal and the zero (reserved) field
+// paths both use it, so a reserved field has the same wire width as a named one.
+func PrimitiveWireTypeName(field *midl.Field, scopes *desc.Cursor) string {
+	switch {
+	case scopes.Is(midl.TypeInt32_64):
+		return "ndr.Int3264"
+	case scopes.Is(midl.TypeUint32_64):
+		return "ndr.Uint3264"
+	case field.Attrs.Format.Rune:
+		switch scopes.Kind() {
+		case midl.TypeChar, midl.TypeUChar, midl.TypeUint8:
+			return "uint8"
+		case midl.TypeWChar, midl.TypeUint16, midl.TypeInt16:
+			return "uint16"
+		}
+	}
+	return ""
 }

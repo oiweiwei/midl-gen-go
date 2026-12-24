@@ -33,7 +33,45 @@ var (
 		{Path: "github.com/oiweiwei/go-msrpc/midl/uuid"},
 		{Path: "github.com/oiweiwei/go-msrpc/dcerpc"},
 	}
+
+	// GoDCERPCImports are the DefaultImports of the go-dcerpc target: the codec is
+	// go-dcerpc/ndr (go-msrpc ndr moved as is), the client and server glue is
+	// go-dcerpc/call, the syntax identifiers are go-dcerpc/wire values.
+	GoDCERPCImports = []Import{
+		{Path: "context"},
+		{Path: "fmt"},
+		{Path: "io"},
+		{Path: "unicode/utf16"},
+		{Path: "strings"},
+		{Path: "github.com/oiweiwei/go-dcerpc/ndr"},
+		{Path: "github.com/oiweiwei/go-dcerpc/call"},
+		{Path: "github.com/oiweiwei/go-dcerpc/wire"},
+	}
 )
+
+// Target is the runtime the generated code is written for.
+type Target string
+
+const (
+	// TargetGoMSRPC is go-msrpc ndr and dcerpc (the default, also for the empty Target).
+	TargetGoMSRPC Target = "go-msrpc"
+	// TargetGoDCERPC is go-dcerpc ndr, call and wire.
+	TargetGoDCERPC Target = "go-dcerpc"
+)
+
+// Targets are the known targets.
+var Targets = []Target{TargetGoMSRPC, TargetGoDCERPC}
+
+// IsGoDCERPC reports the go-dcerpc target.
+func (t Target) IsGoDCERPC() bool { return t == TargetGoDCERPC }
+
+// Imports returns the candidate imports of every file of the target.
+func (t Target) Imports() []Import {
+	if t.IsGoDCERPC() {
+		return GoDCERPCImports
+	}
+	return DefaultImports
+}
 
 func (p *Emitter) GenPackage(ctx *Env, f *midl.File) {
 	p.P("package", p.out.PackageName[lastSlash(p.out.PackageName)+1:])

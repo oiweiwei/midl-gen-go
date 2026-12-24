@@ -1,0 +1,9 @@
+[uuid(11111111-0000-0000-0000-000000000011), version(1.0), pointer_default(unique)]
+interface fx_zero
+{
+    typedef long BOOL;
+    typedef struct { long a; unsigned __int3264 Reserved; __int3264 Reserved1; BOOL Reserved2; long b; } Z;
+    typedef struct { long n; unsigned __int3264 d[4]; BOOL f[2]; } A;
+
+    long z1([in] handle_t h, [in] Z *z, [in] A *a);
+}

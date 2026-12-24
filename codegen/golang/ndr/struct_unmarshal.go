@@ -16,6 +16,7 @@ func (p *TypeGenerator) GenStructUnmarshalNDR(ctx *emit.Env) {
 	}
 
 	p.Method("o *"+p.GoTypeName, "UnmarshalNDR(ctx context.Context, w ndr.Reader) error", func() {
+		p.GenLittleEndianScope(ctx)
 		// size checks.
 		p.GenStructUnmarshalNDRSizeCheck(ctx)
 		// write size information.
@@ -24,7 +25,9 @@ func (p *TypeGenerator) GenStructUnmarshalNDR(ctx *emit.Env) {
 		p.GenDoAlignmentUnmarshalNDR(ctx, ndr.Alignment(p.Cursor))
 		// unmarshal fields.
 		for i, field := range p.Struct().Fields {
-			p.GenFieldScoped(ctx, field, func() { p.GenFieldUnmarshalNDR(ctx, field, desc.Of(field)) })
+			p.GenFieldLittleEndian(ctx, field, func() {
+				p.GenFieldScoped(ctx, field, func() { p.GenFieldUnmarshalNDR(ctx, field, desc.Of(field)) })
+			})
 			if i == trailingField {
 				if f := desc.Of(field); ndr.PlainAlignment(f) != ndr.PlainAlignment(p.Cursor) {
 					p.GenDoTrailingGapUnmarshalNDR(ctx, ndr.Alignment(p.Cursor))
@@ -46,6 +49,8 @@ func (p *TypeGenerator) GenStructUnmarshalNDR(ctx *emit.Env) {
 				))
 			}
 		}
+
+		p.GenUnmarshalRangeCheck(ctx, p.Struct().Fields)
 
 		p.P("return nil")
 	})
@@ -132,26 +137,28 @@ func (p *TypeGenerator) GenFieldUnmarshalNDR(ctx *emit.Env, field *midl.Field, s
 			varName := "_b" + p.ToVar(name)
 			p.P("var", varName, typeName)
 
-			p.CheckErr(p.B("w.ReadData", p.Amp(varName)))
+			p.GenReadTyped("ReadData", p.Amp(varName), typeName, typeName, p.Amp(varName))
 
 			p.P(name, "=", varName, "!=", "0")
 
 		} else if scopes.Is(midl.TypeInt32_64) {
-			p.CheckErr(p.B("w.ReadData", p.B(p.BPtr("ndr.Int3264"), p.Amp(name))))
+			p.GenReadTyped("ReadData", p.B(p.BPtr("ndr.Int3264"), p.Amp(name)), "ndr.Int3264", p.GoScopeTypeName(ctx, p.Layer(), field, scopes), p.Amp(name))
 		} else if scopes.Is(midl.TypeUint32_64) {
-			p.CheckErr(p.B("w.ReadData", p.B(p.BPtr("ndr.Uint3264"), p.Amp(name))))
+			p.GenReadTyped("ReadData", p.B(p.BPtr("ndr.Uint3264"), p.Amp(name)), "ndr.Uint3264", p.GoScopeTypeName(ctx, p.Layer(), field, scopes), p.Amp(name))
 		} else if field.Attrs.Format.Rune {
-			varName := "_" + p.ToVar(name)
+			varName, varType := "_"+p.ToVar(name), ""
 			switch scopes.Kind() {
 			case midl.TypeChar, midl.TypeUChar, midl.TypeInt8, midl.TypeUint8:
+				varType = "uint8"
 				p.P("var", varName, "uint8")
 			case midl.TypeWChar, midl.TypeUint16, midl.TypeInt16:
+				varType = "uint16"
 				p.P("var", varName, "uint16")
 			}
-			p.CheckErr(p.B("w.ReadData", p.Amp(varName)))
+			p.GenReadTyped("ReadData", p.Amp(varName), varType, varType, p.Amp(varName))
 			p.P(name, "=", p.B("rune", varName))
 		} else {
-			p.CheckErr(p.B("w.ReadData", p.Amp(name)))
+			p.GenReadTyped("ReadData", p.Amp(name), emit.GoPrimitiveTypeName(scopes.Kind()), p.GoScopeTypeName(ctx, p.Layer(), field, scopes), p.Amp(name))
 		}
 
 	case scopes.Is(midl.TypeEnum):
@@ -160,10 +167,10 @@ func (p *TypeGenerator) GenFieldUnmarshalNDR(ctx *emit.Env, field *midl.Field, s
 		if !scopes.IsV1Enum() && scopes.Enum().Is32 {
 			varName := "_e" + p.ToVar(name)
 			p.P(varName, ":=", p.B(scopes.EnumType(), name))
-			p.CheckErr(p.B("w.ReadEnum", p.Amp(varName)))
+			p.GenReadTyped("ReadEnum", p.Amp(varName), scopes.EnumType().String(), scopes.EnumType().String(), p.Amp(varName))
 			p.P(name, "=", p.B(p.GoScopeTypeName(ctx, p.Layer(), field, scopes), varName))
 		} else {
-			p.CheckErr(p.B("w.ReadEnum", p.B(p.BPtr(scopes.EnumType()), p.Amp(name))))
+			p.GenReadTyped("ReadEnum", p.B(p.BPtr(scopes.EnumType()), p.Amp(name)), scopes.EnumType().String(), "enum", p.Amp(name))
 		}
 
 	case scopes.Is(midl.TypeUnion):
@@ -205,6 +212,8 @@ func (p *TypeGenerator) GenFieldUnmarshalNDR(ctx *emit.Env, field *midl.Field, s
 
 		// render deferred unmarshalling function.
 		p.Composite(goprint.Tokens(fN, ":= ndr.UnmarshalNDRFunc ( func(ctx context.Context, w ndr.Reader) error"), func() {
+			p.GenLittleEndianScope(ctx) // the referent is read after UnmarshalNDR returned
+			p.GenFieldLittleEndianScope(ctx, field)
 			p.GenFieldUnmarshalNDR(ctx, field, scopes.Next(), index...)
 			p.P("return nil")
 		}, ")")
@@ -320,8 +329,12 @@ func (p *TypeGenerator) GenFieldUnmarshalNDR(ctx *emit.Env, field *midl.Field, s
 			}
 
 			p.For("sz1 := range sizeInfo", func() {
-				// read offset.
-				p.GenReadSize(ctx, p.IVar("sizeInfo", "sz1"))
+				// read offset: its own variable, a non-zero offset is refused (C706 14.3.3.3).
+				p.P("var", "_offset", "uint64")
+				p.GenReadSize(ctx, "_offset")
+				p.If("_offset != 0", func() {
+					p.P("return", p.B("fmt.Errorf", `"varying array: non-zero offset %d is not supported"`, "_offset"))
+				})
 				// read actual count.
 				p.GenReadSize(ctx, p.IVar("sizeInfo", "sz1"))
 			})
@@ -400,6 +413,16 @@ func (p *TypeGenerator) GenFieldUnmarshalNDR(ctx *emit.Env, field *midl.Field, s
 			// convert utf16/byte array back to string.
 			p.GenStringBufferUnmarshalNDR(ctx, field, scopes, name, origName)
 		}
+
+	case scopes.Is(midl.TypePipe) && p.Target.IsGoDCERPC():
+
+		p.If(goprint.Tokens(name, "== nil"), func() {
+			// buffered: the reader gets the chunks, then io.EOF (closed: nothing comes on the channel)
+			p.P("_pipe", ":=", p.B(p.GoScopeTypeNameWithN(ctx, p.Layer(), field, scopes, true, "New")))
+			p.P("_pipe.Close()")
+			p.P(name, "=", "_pipe")
+		})
+		p.CheckErr(p.B("call.UnmarshalPipe", "ctx", "w", "&"+p.GoScopeTypeName(ctx, p.Layer(), field, scopes, true)+"Codec", name, "0"))
 
 	case scopes.Is(midl.TypePipe):
 

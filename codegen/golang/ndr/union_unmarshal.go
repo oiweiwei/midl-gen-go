@@ -25,6 +25,8 @@ func (p *TypeGenerator) GenUnionUnmarshalNDR(ctx *emit.Env) {
 
 	p.Block(header, func() {
 
+		p.GenLittleEndianScope(ctx)
+
 		swVar := "sw"
 		if sw != nil {
 			swVar = p.O(emit.GoMemberName(ctx, sw.Name))
@@ -34,9 +36,9 @@ func (p *TypeGenerator) GenUnionUnmarshalNDR(ctx *emit.Env) {
 
 		if sw != nil {
 			if p.IsEnumSwitch(ctx, p.Cursor) {
-				p.CheckErr(p.B("w.ReadEnum", p.B(p.BPtr(switchType), p.Amp(swVar))))
+				p.GenReadTyped("ReadEnum", p.B(p.BPtr(switchType), p.Amp(swVar)), switchType, "switch", p.Amp(swVar))
 			} else {
-				p.CheckErr(p.B("w.ReadData", p.B(p.BPtr(switchType), p.Amp(swVar))))
+				p.GenReadTyped("ReadData", p.B(p.BPtr(switchType), p.Amp(swVar)), switchType, "switch", p.Amp(swVar))
 			}
 		} else {
 			if p.IsEnumSwitch(ctx, p.Cursor) {
@@ -97,10 +99,17 @@ func (p *TypeGenerator) GenUnionUnmarshalNDR(ctx *emit.Env) {
 }
 
 func (p *TypeGenerator) GenUnionArmPrimitiveTypeUnmarshalNDR(ctx *emit.Env, cases *midl.UnionCase, armName string) {
+	// a format(little_endian) arm: the referent id too.
+	p.GenFieldLittleEndian(ctx, cases.Arms[0], func() { p.GenUnionArmPrimitiveTypePointerUnmarshalNDR(ctx, cases, armName) })
+}
+
+// GenUnionArmPrimitiveTypePointerUnmarshalNDR reads the pointer of a pointer-to-primitive arm.
+func (p *TypeGenerator) GenUnionArmPrimitiveTypePointerUnmarshalNDR(ctx *emit.Env, cases *midl.UnionCase, armName string) {
 	// Null pointers skip the deferred callback, including when reusing a union.
 	p.P("o.Value", "=", "nil")
 	// render deferred unmarshalling function.
 	p.Composite("_ptr_o := ndr.UnmarshalNDRFunc ( func(ctx context.Context, w ndr.Reader) error", func() {
+		p.GenLittleEndianScope(ctx)
 		p.P("o.Value", "=", p.Amp(armName)+"{}")
 		p.CheckErr(p.B("o.Value.UnmarshalNDR", "ctx", "w"))
 		p.P("return nil")
@@ -123,6 +132,10 @@ func (p *TypeGenerator) GenUnionArmPrimitiveTypeUnmarshalNDR(ctx *emit.Env, case
 func (p *TypeGenerator) GenUnionArmUnmarshalNDR(ctx *emit.Env, arm *midl.UnionCase, caseName string) {
 
 	p.Method("o *"+caseName, "UnmarshalNDR(ctx context.Context, w ndr.Reader) error", func() {
+
+		if len(arm.Arms) > 0 {
+			p.GenFieldLittleEndianScope(ctx, arm.Arms[0])
+		}
 
 		if p.IsEmbeddedArmStruct(ctx, arm) {
 			p.GenDoAlignmentUnmarshalNDR(ctx, ndr.Alignment(desc.Of(arm.Arms[0])))

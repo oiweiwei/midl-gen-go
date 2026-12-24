@@ -1,0 +1,10 @@
+[uuid(11111111-0000-0000-0000-000000000012), version(1.0), pointer_default(unique)]
+interface fx_zeroenum
+{
+    typedef enum { E0 = 0, E1 = 1 } E16;
+    typedef [v1_enum] enum { V0 = 0, V1 = 1 } E32;
+    typedef struct { long n; E16 e[3]; E32 v[3]; } F;
+    typedef struct { long n; [size_is(n)] E16 e[]; } C;
+
+    long z1([in] handle_t h, [in] F *f, [in] C *c);
+}

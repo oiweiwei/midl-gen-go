@@ -1,0 +1,18 @@
+[uuid(11111111-0000-0000-0000-000000000020), version(1.0), pointer_default(unique)]
+interface fx_pipe
+{
+    typedef pipe byte BYTE_PIPE;
+    typedef pipe unsigned long U32_PIPE;
+    typedef struct { unsigned short a; hyper b; } PAIR;
+    typedef pipe PAIR PAIR_PIPE;
+    typedef struct { unsigned long id; [unique] unsigned long *opt; } REFS;
+    typedef pipe REFS REFS_PIPE;
+
+    long Sink([in] handle_t h, [in] unsigned long tag, [in] BYTE_PIPE data, [out] unsigned long *total);
+    long Source([in] handle_t h, [in] unsigned long total, [out] unsigned long *head, [out] BYTE_PIPE data);
+    long Two([in] handle_t h, [in] short tag, [in] U32_PIPE a, [in] PAIR_PIPE b, [out] PAIR_PIPE c, [out] U32_PIPE d, [out] unsigned long *n);
+    long Refs([in] handle_t h, [in] REFS_PIPE in_refs, [out] REFS_PIPE out_refs);
+
+    [callback] long CbIn([in] BYTE_PIPE data, [out] unsigned long *total);
+    [callback] long CbOut([out] BYTE_PIPE data);
+}

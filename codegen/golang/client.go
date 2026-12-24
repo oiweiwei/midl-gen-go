@@ -203,9 +203,23 @@ func (p *Generator) GenClientInterface(ctx *emit.Env, iff *midl.Interface) {
 			p.P(p.B(p.MethodName(ctx, op),
 				"context.Context",
 				"*"+p.OpName(ctx, op, emit.InParam),
-				"...dcerpc.CallOption",
+				"..."+p.CallOptionType(),
 			),
 				p.B("", "*"+p.OpName(ctx, op, emit.OutParam), "error"))
+		}
+
+		if p.Target.IsGoDCERPC() {
+			pipes, _ := p.PipeOps(iff.Body.Operations)
+			for _, op := range pipes {
+				p.P()
+				p.P("//", p.MethodName(ctx, op)+"Stream", "runs", p.MethodName(ctx, op), "in", "its", "own", "goroutine.")
+				p.P(p.B(p.MethodName(ctx, op)+"Stream", "context.Context", "*"+p.OpName(ctx, op, emit.InParam), "..."+p.CallOptionType()),
+					"*call.Stream[*"+p.OpName(ctx, op, emit.OutParam)+"]")
+			}
+			p.P()
+			p.P("//", "Invoker returns the invoker the client runs its calls on.")
+			p.P(p.B("Invoker"), "call.Invoker")
+			return
 		}
 
 		p.P()
@@ -412,6 +426,114 @@ func (p *Generator) GenClientSet(ctx *emit.Env, f *midl.File) {
 
 }
 
+// CallOptionType is the type of the per-call options of the client methods.
+func (p *Generator) CallOptionType() string {
+	if p.Target.IsGoDCERPC() {
+		return "call.CallOption"
+	}
+	return "dcerpc.CallOption"
+}
+
+// GenCallClient generates the client of the go-dcerpc target: a call.Invoker that runs one
+// operation value per call (request marshaled from it, response unmarshaled into it, so the
+// [in] values a response layout depends on stay in place), built without a bind: the engine
+// binds (co.Dial contexts). Object (DCOM) interfaces are refused in GenFile.
+func (p *Generator) GenCallClient(ctx *emit.Env, iff *midl.Interface) {
+
+	n := emit.GoName(ctx, iff.Name) + "Client"
+
+	dn := p.XXX() + "Default" + n
+
+	ver := iff.Attrs.Version
+	if ver == nil {
+		ver = &midl.Version{}
+	}
+
+	p.P()
+	p.Structure(dn, func() {
+		p.P("cc", "call.Invoker")
+		p.P("opts", "[]call.CallOption")
+	})
+
+	for _, op := range iff.Body.Operations {
+
+		if p.IsUnusedOp(op.Name) {
+			continue
+		}
+
+		p.P()
+		p.Method("o *"+dn, goprint.Tokens(p.B(p.MethodName(ctx, op),
+			"ctx context.Context", "in *"+p.OpName(ctx, op, emit.InParam), "opts ...call.CallOption",
+		), p.B("",
+			"*"+p.OpName(ctx, op, emit.OutParam), "error",
+		)), func() {
+			p.P("op", ":=", p.B("in."+p.XXX()+"ToOp", "ctx", "nil"))
+			p.P("c", ":=", "&call.Call{Interface:", p.SyntaxName(ctx, iff)+".IfUUID,",
+				"InterfaceVersion:", p.B("call.Version", ver.Major, ver.Minor)+",", "OpNum:", p.B("uint16", "op.OpNum()")+"}")
+			p.For("_, opt := range o.opts", func() { p.P("opt(c)") })
+			p.For("_, opt := range opts", func() { p.P("opt(c)") })
+			invoke := "call.InvokeOperation"
+			if pipes, _ := p.PipeOps([]*midl.Operation{op}); len(pipes) > 0 {
+				invoke = "call.InvokePipeOperation" // streaming: head, [in] pipes, [out] pipes, tail
+			}
+			p.If(goprint.Tokens("err :=", p.B(invoke, "ctx", "o.cc", "c", "op"), "; err != nil"), func() {
+				p.P("return", "nil, err")
+			})
+			p.P("out", ":=", p.Amp(p.OpName(ctx, op, emit.OutParam)+"{}"))
+			p.P(p.B("out."+p.XXX()+"FromOp", "ctx", "op"))
+
+			if !op.Type.Is(midl.TypeVoid) {
+
+				param := p.OperationReturnValue(ctx, op)
+
+				field := &midl.Field{
+					Name:  param.Name,
+					Type:  param.Type,
+					Attrs: param.Attrs.FieldAttr,
+				}
+
+				cmp := "!="
+
+				if field.Type.IsSigned() {
+					cmp = "<"
+				}
+
+				ret := "op." + emit.GoParamName(ctx.WithOwner(op.Name), param)
+				p.If(goprint.Tokens(ret, cmp, p.GoTypeZeroValue(ctx, nil, field, desc.Of(field))), func() {
+					p.P("return", "out", ",", "&call.ReturnError{OpName: op.OpName(), Value:", ret+"}")
+				})
+			}
+
+			p.P("return", "out, nil")
+		})
+	}
+
+	pipes, _ := p.PipeOps(iff.Body.Operations)
+	for _, op := range pipes {
+		m := p.MethodName(ctx, op)
+		p.P()
+		p.P("//", m+"Stream", "runs", m, "in", "its", "own", "goroutine:", "the", "caller", "reads", "the", "[out]", "pipes", "(call.NewPipe)", "meanwhile.")
+		p.Method("o *"+dn, goprint.Tokens(p.B(m+"Stream",
+			"ctx context.Context", "in *"+p.OpName(ctx, op, emit.InParam), "opts ...call.CallOption",
+		), "*call.Stream[*"+p.OpName(ctx, op, emit.OutParam)+"]"), func() {
+			p.Composite("return call.Go(func() (*"+p.OpName(ctx, op, emit.OutParam)+", error)", func() {
+				p.P("return", p.B("o."+m, "ctx", "in", "opts..."))
+			}, ")")
+		})
+	}
+
+	p.P()
+	p.Method("o *"+dn, "Invoker() call.Invoker", func() {
+		p.P("return o.cc")
+	})
+
+	p.P()
+	p.P("//", "New"+n, "returns the client over cc; opts apply to every call before the per-call options.")
+	p.Function(goprint.Tokens(p.B("New"+n, "ctx context.Context", "cc call.Invoker", "opts ...call.CallOption"), p.B("", n, "error")), func() {
+		p.P("return", p.Amp(dn+"{cc: cc, opts: opts}"), ",", "nil")
+	})
+}
+
 // clientFeature generates the client: the client interface, its implementation
 // and, for DCOM, the client set of an IDL file.
 type clientFeature struct{}
@@ -428,6 +550,10 @@ func (clientFeature) Interface(ctx *emit.Env, p *Generator, iff *midl.Interface,
 	case BeforeTypes:
 		p.GenClientInterface(ctx, iff)
 	case AfterTypes:
+		if p.Target.IsGoDCERPC() {
+			p.GenCallClient(ctx, iff)
+			return
+		}
 		p.GenClient(ctx, iff)
 	}
 }

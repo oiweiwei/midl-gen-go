@@ -12,7 +12,9 @@
 package golang
 
 import (
+	"fmt"
 	"log/slog"
+	"slices"
 
 	"github.com/oiweiwei/midl-gen-go/codegen/golang/emit"
 	"github.com/oiweiwei/midl-gen-go/codegen/golang/ndr"
@@ -39,6 +41,8 @@ type Options struct {
 	// MSDNIndexerFile and MSDNIndexerExtraFile are the indexes of the documentation;
 	// without MSDNIndexerFile the code is generated without documentation.
 	MSDNIndexerFile, MSDNIndexerExtraFile string
+	// Target is the runtime of the generated code (emit.TargetGoMSRPC when empty).
+	Target emit.Target
 }
 
 // OutputFile is a generated file, not yet written to disk.
@@ -63,6 +67,10 @@ func New(opts Options) (*Generator, error) {
 		return nil, err
 	}
 
+	if opts.Target != "" && !slices.Contains(emit.Targets, opts.Target) {
+		return nil, fmt.Errorf("unknown target %q (targets: %v)", opts.Target, emit.Targets)
+	}
+
 	return &Generator{
 		Emitter: ndr.New(emit.Options{
 			Session:              opts.Session,
@@ -73,6 +81,7 @@ func New(opts Options) (*Generator, error) {
 			MSDNCache:            opts.MSDNCache,
 			MSDNIndexerFile:      opts.MSDNIndexerFile,
 			MSDNIndexerExtraFile: opts.MSDNIndexerExtraFile,
+			Target:               opts.Target,
 		}),
 		features: features,
 	}, nil

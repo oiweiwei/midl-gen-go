@@ -1,0 +1,8 @@
+[uuid(11111111-0000-0000-0000-000000000021), version(1.0), pointer_default(unique)]
+interface fx_pipe_bad
+{
+    typedef struct { unsigned long n; [size_is(n)] long v[]; } CONF;
+    typedef pipe CONF CONF_PIPE;
+
+    long Bad([in] handle_t h, [in] CONF_PIPE p);
+}

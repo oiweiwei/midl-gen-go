@@ -37,8 +37,49 @@ func (p *Emitter) GenOperation(ctx *emit.Env, op *midl.Operation) {
 	p.GenOperationUnmarshalNDR(ctx, op, emit.InParam)
 	p.GenOperationMarshalNDR(ctx, op, emit.OutParam)
 	p.GenOperationUnmarshalNDR(ctx, op, emit.OutParam)
+	if p.Target.IsGoDCERPC() && p.HasPipes(ctx, op) {
+		p.GenOperationPipes(ctx, op)
+	}
 	p.GenOperationStruct(ctx, op, emit.InParam)
 	p.GenOperationStruct(ctx, op, emit.OutParam)
+}
+
+// HasPipes reports an operation with a pipe parameter.
+func (p *Emitter) HasPipes(ctx *emit.Env, op *midl.Operation) bool {
+	for _, param := range op.Params {
+		if param.IsPipe() {
+			return true
+		}
+	}
+	return false
+}
+
+// WireParams are the parameters of dir in wire order: the declaration order, except on the
+// go-dcerpc target, where the [in] pipes follow the other [in] values and the [out] pipes
+// come before the other [out] values and the return [M [EXP-PIPE-007]]. withPipes false leaves
+// the pipes out, withOthers false the other parameters (the head / tail and pipe parts).
+func (p *Emitter) WireParams(ctx *emit.Env, op *midl.Operation, dir int, withPipes, withOthers bool) []*midl.Param {
+	var pipes, others []*midl.Param
+	for _, param := range p.OperationParams(ctx, op) {
+		if !p.IsDir(ctx, param.Attrs.Direction, dir) || param.IsHandle() {
+			continue
+		}
+		if p.Target.IsGoDCERPC() && param.IsPipe() {
+			pipes = append(pipes, param)
+			continue
+		}
+		others = append(others, param)
+	}
+	if !withPipes {
+		pipes = nil
+	}
+	if !withOthers {
+		others = nil
+	}
+	if dir == emit.OutParam {
+		return append(pipes, others...)
+	}
+	return append(others, pipes...)
 }
 
 func (p *Emitter) GenOperationMarshalNDR(ctx *emit.Env, op *midl.Operation, dir int) {
@@ -76,16 +117,43 @@ func (p *Emitter) GenOperationMarshalNDR(ctx *emit.Env, op *midl.Operation, dir 
 		p.P("return nil")
 	})
 
+	p.GenOperationMarshalNDRMethod(ctx, op, dir, fN, p.WireParams(ctx, op, dir, true, true))
+}
+
+// GenOperationMarshalNDRMethod generates the method fN that marshals params (in this order).
+func (p *Emitter) GenOperationMarshalNDRMethod(ctx *emit.Env, op *midl.Operation, dir int, fN string, params []*midl.Param) {
+
+	pN := emit.ParamName(dir)
+	opN := p.OpName(ctx, op, emit.AnyParam)
+
+	strct := &midl.Type{
+		Kind: midl.TypeAttribute,
+		Attrs: &midl.TypeAttr{
+			Alias: emit.Escape(p.OpName(ctx, op, dir)),
+		},
+		Elem: &midl.Type{
+			Kind: midl.TypeStruct, Struct: &midl.Struct{}},
+	}
+
+	for _, param := range p.OperationParams(ctx, op) {
+		if !p.IsDir(ctx, param.Attrs.Direction, dir) || param.IsHandle() {
+			continue
+		}
+		strct.Elem.Struct.Fields = append(strct.Elem.Struct.Fields, &midl.Field{
+			Name:  param.Name,
+			Type:  param.Type,
+			Attrs: param.Attrs.FieldAttr,
+		})
+	}
+
+	pp := p.NewTypeGenerator(ctx, strct)
+
 	p.P()
 	p.Method("o *"+opN, goprint.Tokens(fN, "(ctx context.Context, w ndr.Writer) error"), func() {
 
 		p.CheckErr("o." + p.XXX() + "Prepare" + pN + "Payload(ctx)")
 
-		for _, param := range p.OperationParams(ctx, op) {
-
-			if !p.IsDir(ctx, param.Attrs.Direction, dir) || param.IsHandle() {
-				continue
-			}
+		for _, param := range params {
 
 			field := param.Field()
 
@@ -129,6 +197,12 @@ func (p *Emitter) GenOperationUnmarshalNDR(ctx *emit.Env, op *midl.Operation, di
 		fn += "Response"
 	}
 
+	p.GenOperationUnmarshalNDRMethod(ctx, op, dir, fn, p.WireParams(ctx, op, dir, true, true))
+}
+
+// GenOperationUnmarshalNDRMethod generates the method fn that unmarshals params (in this order).
+func (p *Emitter) GenOperationUnmarshalNDRMethod(ctx *emit.Env, op *midl.Operation, dir int, fn string, params []*midl.Param) {
+
 	p.P()
 	p.Method("o *"+p.OpName(ctx, op, emit.AnyParam), goprint.Tokens(fn, "(ctx context.Context, w ndr.Reader) error"), func() {
 
@@ -143,13 +217,12 @@ func (p *Emitter) GenOperationUnmarshalNDR(ctx *emit.Env, op *midl.Operation, di
 
 		pp := p.NewTypeGenerator(ctx, strct)
 
-		for _, param := range p.OperationParams(ctx, op) {
+		var fields []*midl.Field
 
-			if !p.IsDir(ctx, param.Attrs.Direction, dir) || param.IsHandle() {
-				continue
-			}
+		for _, param := range params {
 
 			field := param.Field()
+			fields = append(fields, field)
 
 			scopes := desc.Of(field)
 			if scopes.Is(midl.TypePointer) && scopes.Layer().Pointer.IsWeak(true) &&
@@ -167,6 +240,8 @@ func (p *Emitter) GenOperationUnmarshalNDR(ctx *emit.Env, op *midl.Operation, di
 			})
 
 		}
+
+		pp.GenUnmarshalRangeCheck(ctx, fields)
 
 		p.P("return nil")
 	})
@@ -186,11 +261,16 @@ func (p *Emitter) GetOutputParamImplicitDependents(ctx *emit.Env, op *midl.Opera
 
 	if dir != emit.OutParam {
 		if dir == emit.InParam {
+			var pipes []*midl.Param
 			for _, param := range p.OperationParams(ctx, op) {
 				if param.Attrs.Direction.Out && param.IsPipe() {
-					return []*midl.Param{param}
+					if !p.Target.IsGoDCERPC() {
+						return []*midl.Param{param}
+					}
+					pipes = append(pipes, param) // every [out] pipe is a sink the caller supplies
 				}
 			}
+			return pipes
 		}
 		return nil
 	}
@@ -488,5 +568,83 @@ func (p *Emitter) GenOperationFromOp(ctx *emit.Env, op *midl.Operation, dir int,
 			p.P(p.O(p.NullMask()), "=", p.B(mask, "op."+p.NullMask()), "&", mask+p.DirName(ctx, dir)+"All")
 		}
 
+	})
+}
+
+// GenOperationPipes generates what the go-dcerpc target streams an operation with pipes by
+// (call.PipeOperation): the directions, the head / tail parts around the pipes, the client
+// pipe codecs and the server pipe ends, in declaration order per direction.
+func (p *Emitter) GenOperationPipes(ctx *emit.Env, op *midl.Operation) {
+
+	opN := p.OpName(ctx, op, emit.AnyParam)
+
+	strct := &midl.Type{Kind: midl.TypeAttribute, Attrs: &midl.TypeAttr{Alias: emit.Escape(opN)},
+		Elem: &midl.Type{Kind: midl.TypeStruct, Struct: &midl.Struct{}}}
+	pp := p.NewTypeGenerator(ctx, strct)
+
+	codec := func(param *midl.Param) (string, string) {
+		field := param.Field()
+		scopes := desc.Of(field)
+		for !scopes.Is(midl.TypePipe) {
+			scopes = scopes.Next()
+		}
+		return "o." + pp.GoFieldName(ctx, field), "&" + pp.GoScopeTypeName(ctx, pp.Layer(), field, scopes, true) + "Codec"
+	}
+
+	ins := p.WireParams(ctx, op, emit.InParam, true, false)
+	outs := p.WireParams(ctx, op, emit.OutParam, true, false)
+
+	dirs := []string{}
+	if len(ins) > 0 {
+		dirs = append(dirs, "call.PipeDirIn")
+	}
+	if len(outs) > 0 {
+		dirs = append(dirs, "call.PipeDirOut")
+	}
+
+	p.P()
+	p.P("//", "PipeDirs", "returns", "the", "pipe", "directions", "of", "the", op.Name, "operation.")
+	p.Method("o *"+opN, "PipeDirs() call.PipeDir", func() {
+		p.P("return", strings.Join(dirs, " | "))
+	})
+
+	p.GenOperationMarshalNDRMethod(ctx, op, emit.InParam, "MarshalNDRRequestHead", p.WireParams(ctx, op, emit.InParam, false, true))
+	p.GenOperationUnmarshalNDRMethod(ctx, op, emit.InParam, "UnmarshalNDRRequestHead", p.WireParams(ctx, op, emit.InParam, false, true))
+	p.GenOperationMarshalNDRMethod(ctx, op, emit.OutParam, "MarshalNDRResponseTail", p.WireParams(ctx, op, emit.OutParam, false, true))
+	p.GenOperationUnmarshalNDRMethod(ctx, op, emit.OutParam, "UnmarshalNDRResponseTail", p.WireParams(ctx, op, emit.OutParam, false, true))
+
+	p.P()
+	p.P("//", "RequestPipes", "returns", "the", "encoders", "of", "the", "[in]", "pipes.")
+	p.Method("o *"+opN, "RequestPipes(ctx context.Context, ts wire.SyntaxID) []call.RequestSource", func() {
+		p.Composite("return []call.RequestSource", func() {
+			for _, param := range ins {
+				name, c := codec(param)
+				p.P(p.B("call.NewPipeEncoder", "ctx", "ts", c, name) + ",")
+			}
+		}, "")
+	})
+
+	p.P()
+	p.P("//", "ResponsePipes", "returns", "the", "decoders", "of", "the", "[out]", "pipes.")
+	p.Method("o *"+opN, "ResponsePipes(ctx context.Context, ts wire.SyntaxID, maxChunk int) []call.ResponseSegment", func() {
+		p.Composite("return []call.ResponseSegment", func() {
+			for _, param := range outs {
+				name, c := codec(param)
+				p.P(p.B("call.NewPipeDecoder", "ctx", "ts", c, name, "maxChunk") + ",")
+			}
+		}, "")
+	})
+
+	p.P()
+	p.P("//", "BindServerPipes", "sets", "the", "pipe", "fields", "to", "the", "server", "ends", "of", "s.")
+	p.Method("o *"+opN, "BindServerPipes(ctx context.Context, s *call.ServerPipes)", func() {
+		for _, param := range ins {
+			name, c := codec(param)
+			p.P(name, "=", p.B("call.NewServerPipeIn", "s", c))
+		}
+		for _, param := range outs {
+			name, c := codec(param)
+			p.P(name, "=", p.B("call.NewServerPipeOut", "s", c))
+		}
 	})
 }

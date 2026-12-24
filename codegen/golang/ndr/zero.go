@@ -38,7 +38,9 @@ func (p *TypeGenerator) GenZeroPointerFieldMarshalNDR(ctx *emit.Env, field *midl
 
 func (p *TypeGenerator) GenZeroEnumFieldMarshalNDR(ctx *emit.Env, field *midl.Field, scopes *desc.Cursor, index ...interface{}) {
 
-	p.CheckErr(p.B("w.WriteData", p.B(scopes.Layer().EnumType(), "0")))
+	// WriteEnum on both targets: Windows NDR64 writes every enum element, the zero fill of
+	// an array included, as 4 octets (EXP-MIDL-007); WriteData(uint16) wrote 2.
+	p.GenWriteTyped("WriteEnum", p.B(scopes.Layer().EnumType(), "0"), scopes.Layer().EnumType().String(), "", "0")
 }
 
 func (p *TypeGenerator) GenZeroArrayFieldMarhalNDR(ctx *emit.Env, field *midl.Field, scopes *desc.Cursor, index ...interface{}) {
@@ -72,7 +74,15 @@ func (p *TypeGenerator) GenZeroFieldMarshalNDR(ctx *emit.Env, field *midl.Field,
 	switch {
 
 	case scopes.Type().IsPrimitiveType():
-		p.CheckErr(p.B("w.WriteData", p.GoTypeZeroValue(ctx, p.Layer(), field, scopes)))
+		if typeName := emit.GoPrimitiveTypeName(scopes.Kind()); scopes.IsBool() && midl.PrimitiveTypeSize(scopes.Kind()) > 1 {
+			p.GenWriteTyped("WriteData", p.B(typeName, "0"), typeName, "", "0")
+		} else if typeName := PrimitiveWireTypeName(field, scopes); typeName != "" {
+			p.GenWriteTyped("WriteData", p.B(typeName, "0"), typeName, "", "0")
+		} else if zero := p.GoTypeZeroValue(ctx, p.Layer(), field, scopes); zero == "false" {
+			p.GenWriteTyped("WriteData", zero, "bool", "", zero)
+		} else {
+			p.GenWriteTyped("WriteData", zero, emit.GoPrimitiveTypeName(scopes.Kind()), "", "0")
+		}
 	case scopes.Is(midl.TypeEnum):
 		p.GenZeroEnumFieldMarshalNDR(ctx, field, scopes, index...)
 	case scopes.Is(midl.TypeUnion):

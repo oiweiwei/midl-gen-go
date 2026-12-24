@@ -12,6 +12,8 @@ import (
 	"text/tabwriter"
 
 	"github.com/oiweiwei/midl-gen-go/codegen/golang"
+	"github.com/oiweiwei/midl-gen-go/codegen/golang/emit"
+	"github.com/oiweiwei/midl-gen-go/codegen/gomod"
 	"github.com/oiweiwei/midl-gen-go/logx"
 	"github.com/oiweiwei/midl-gen-go/midl"
 	"github.com/oiweiwei/midl-gen-go/msdn/openspecs"
@@ -81,6 +83,9 @@ func newGenerateCmd() *cobra.Command {
 		emitTrace                 bool
 		noFormat                  bool
 		featuresSpec              string
+		target                    string
+		goMod                     bool
+		goModVersion              string
 	)
 
 	cmd := &cobra.Command{
@@ -114,6 +119,7 @@ func newGenerateCmd() *cobra.Command {
 					MSDNCache:            msdnOpenspecsCache,
 					MSDNIndexerFile:      msdnOpenspecsIndexer,
 					MSDNIndexerExtraFile: msdnOpenspecsIndexerExtra,
+					Target:               emit.Target(target),
 				})
 				if err != nil {
 					return fmt.Errorf("%s: %w", fn, err)
@@ -125,6 +131,13 @@ func newGenerateCmd() *cobra.Command {
 				if err := golang.WriteFiles(log, output, out); err != nil {
 					return fmt.Errorf("%s: %w", fn, err)
 				}
+			}
+			if goMod {
+				res, err := gomod.Write(gomod.Options{OutDir: output, ImportsPath: pkg, Version: goModVersion, Log: log})
+				if err != nil {
+					return err
+				}
+				log.Info("go-mod", "modules", len(res.Modules), "kept", res.Kept, "cycles", res.Cycles)
 			}
 			return nil
 		},
@@ -143,6 +156,13 @@ func newGenerateCmd() *cobra.Command {
 			"\"all\", \"none\" and \"-name\" to leave one out (see the features command)")
 	cmd.Flags().BoolVar(&emitTrace, "emit-trace", false, "add trace comments to the generated sources")
 	cmd.Flags().BoolVar(&noFormat, "no-format", false, "skip gofmt on generated files")
+	cmd.Flags().BoolVar(&goMod, "go-mod", false,
+		"write a go.mod per top-level directory of the output (module <pkg>/<dir>) and a go.work next to the root go.mod "+
+			"(the parent of the output); directories the root module imports stay in the root module")
+	cmd.Flags().StringVar(&goModVersion, "go-mod-version", gomod.PlaceholderVersion,
+		"with --go-mod: the version the generated modules require the root and each other at")
+	cmd.Flags().StringVar(&target, "target", string(emit.TargetGoMSRPC),
+		"runtime of the generated code: go-msrpc (ndr + dcerpc) or go-dcerpc (go-dcerpc ndr + call + wire)")
 
 	return cmd
 }

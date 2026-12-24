@@ -188,6 +188,8 @@ func (p *TypeGenerator) GenUnionMarshalNDR(ctx *emit.Env) {
 
 	p.Block(header, func() {
 
+		p.GenLittleEndianScope(ctx)
+
 		// XXX: perform more strict type checking.
 		// p.P("_switch, ok := sw.(" + switchType + ")")
 		// p.If("!ok", func() {
@@ -203,9 +205,9 @@ func (p *TypeGenerator) GenUnionMarshalNDR(ctx *emit.Env) {
 
 		if sw != nil {
 			if p.IsEnumSwitch(ctx, p.Cursor) {
-				p.CheckErr(p.B("w.WriteEnum", p.B(switchType, swVar)))
+				p.GenWriteTyped("WriteEnum", p.B(switchType, swVar), switchType, "switch", swVar)
 			} else {
-				p.CheckErr(p.B("w.WriteData", p.B(switchType, swVar)))
+				p.GenWriteTyped("WriteData", p.B(switchType, swVar), switchType, "switch", swVar)
 			}
 		} else {
 			if p.IsEnumSwitch(ctx, p.Cursor) {
@@ -287,9 +289,16 @@ func (p *TypeGenerator) GenUnionMarshalNDR(ctx *emit.Env) {
 }
 
 func (p *TypeGenerator) GenUnionArmPrimitiveTypeMarshalNDR(ctx *emit.Env, cases *midl.UnionCase, armName string) {
+	// a format(little_endian) arm: the referent id too.
+	p.GenFieldLittleEndian(ctx, cases.Arms[0], func() { p.GenUnionArmPrimitiveTypePointerMarshalNDR(ctx, cases, armName) })
+}
+
+// GenUnionArmPrimitiveTypePointerMarshalNDR writes the pointer of a pointer-to-primitive arm.
+func (p *TypeGenerator) GenUnionArmPrimitiveTypePointerMarshalNDR(ctx *emit.Env, cases *midl.UnionCase, armName string) {
 	p.P("_o, _ := o.Value.(*" + armName + ")")
 	p.IfElse("_o != nil", func() {
 		p.Composite("_ptr_o := ndr.MarshalNDRFunc ( func(ctx context.Context, w ndr.Writer) error", func() {
+			p.GenLittleEndianScope(ctx)
 			p.CheckErr(p.B("_o.MarshalNDR", "ctx", "w"))
 			p.P("return nil")
 		}, ")")
@@ -426,6 +435,10 @@ func (p *TypeGenerator) GenUnionArmMarshalNDR(ctx *emit.Env, arm *midl.UnionCase
 
 	p.P()
 	p.Method("o *"+caseName, "MarshalNDR(ctx context.Context, w ndr.Writer) error", func() {
+
+		if len(arm.Arms) > 0 {
+			p.GenFieldLittleEndianScope(ctx, arm.Arms[0])
+		}
 
 		if p.IsEmbeddedArmStruct(ctx, arm) {
 			p.GenDoAlignmentMarshalNDR(ctx, ndr.Alignment(desc.Of(arm.Arms[0])))

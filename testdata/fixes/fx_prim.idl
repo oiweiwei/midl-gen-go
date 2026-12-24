@@ -1,0 +1,19 @@
+[uuid(11111111-0000-0000-0000-000000000012), version(1.0), pointer_default(unique)]
+interface fx_prim
+{
+    typedef enum { E0 = 0, E1 = 1 } E16;
+    typedef [v1_enum] enum { V0 = 0, V1 = 1 } E32;
+    typedef [switch_type(E16)] union { [case(E0)] long a; [case(E1)] hyper b; } U;
+
+    typedef struct {
+        boolean bo; small s8; unsigned small u8; char c; byte by; wchar_t wc;
+        short s16; unsigned short u16; long s32; unsigned long u32;
+        hyper s64; unsigned hyper u64; float f32; double f64;
+        __int3264 p32; unsigned __int3264 up32; error_status_t st;
+        E16 e16; E32 e32;
+        long Reserved; E16 Reserved1; boolean Reserved2; unsigned __int3264 Reserved3;
+        E16 sw; [switch_is(sw)] U u;
+    } P;
+
+    long p1([in] handle_t h, [in] P *p, [in] E16 e, [in] E32 v, [out] P *o);
+}

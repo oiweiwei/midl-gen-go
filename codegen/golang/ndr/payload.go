@@ -76,6 +76,25 @@ func (p *TypeGenerator) GenStructPreparePayloadFields(ctx *emit.Env, fields []*m
 		}
 	}
 
+	p.GenRangeCheck(ctx, ranged)
+
+	for _, field := range defaulted {
+		if !field.DefaultValue.IsEmpty() && !field.Attrs.Ignore {
+			p.If(goprint.Tokens(p.EO(ctx, field.Name), "==", p.GoTypeZeroValue(ctx, p.Layer(), field, desc.Of(field))), func() {
+				expr := field.DefaultValue
+				p.P(p.EO(ctx, field.Name), "=", p.B(
+					p.GoFieldTypeName(ctx, p.Layer(), field),
+					p.GenExpr(ctx, expr, p.LookupExprField(ctx, expr), ""),
+				))
+			})
+		}
+	}
+}
+
+// GenRangeCheck emits the [range] check of the ranged fields: before marshaling (prepare
+// payload) and after unmarshaling, where a received value outside the range is refused.
+func (p *TypeGenerator) GenRangeCheck(ctx *emit.Env, ranged []*midl.Field) {
+
 ranged_loop:
 	for _, field := range ranged {
 
@@ -104,18 +123,18 @@ ranged_loop:
 			})
 		}
 	}
+}
 
-	for _, field := range defaulted {
-		if !field.DefaultValue.IsEmpty() && !field.Attrs.Ignore {
-			p.If(goprint.Tokens(p.EO(ctx, field.Name), "==", p.GoTypeZeroValue(ctx, p.Layer(), field, desc.Of(field))), func() {
-				expr := field.DefaultValue
-				p.P(p.EO(ctx, field.Name), "=", p.B(
-					p.GoFieldTypeName(ctx, p.Layer(), field),
-					p.GenExpr(ctx, expr, p.LookupExprField(ctx, expr), ""),
-				))
-			})
+// GenUnmarshalRangeCheck emits the [range] check of the fields read from the wire (ignored
+// fields are not read).
+func (p *TypeGenerator) GenUnmarshalRangeCheck(ctx *emit.Env, fields []*midl.Field) {
+	ranged := make([]*midl.Field, 0)
+	for _, field := range fields {
+		if field.Attrs.Range != nil && !field.Attrs.Ignore && p.GoFieldName(ctx, field) != "_" {
+			ranged = append(ranged, field)
 		}
 	}
+	p.GenRangeCheck(ctx, ranged)
 }
 
 func (p *TypeGenerator) GenStructPreparePayload(ctx *emit.Env) {
