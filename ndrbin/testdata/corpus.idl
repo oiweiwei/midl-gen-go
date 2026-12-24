@@ -1,0 +1,29 @@
+[uuid(bbbbbbbb-0000-0000-0000-000000000001), version(1.0), pointer_default(unique)]
+interface corpus
+{
+    typedef [context_handle] void *CTX;
+    typedef enum { E_A = 0, E_B = 1 } ENUM16T;
+    typedef struct { long a; short b; char c; } SIMPLE;
+    typedef struct { long id; [string] wchar_t fixedw[32]; [string] char fixedc[16]; long tail; } FIXSTR;
+    typedef struct { long id; wchar_t flatw[32]; byte flatb[16]; long tail; } FLAT;
+    typedef struct { long n; [length_is(n)] byte va[16]; } VARARR;
+    typedef struct { long n; [size_is(n)] long conf[]; } CONFSTRUCT;
+    typedef struct { long m; long n; [size_is(m), length_is(n)] short cv[]; } CVSTRUCT;
+    typedef struct { long x; [unique] long *p; [ref] long *r; [string] wchar_t *s; } WITHPTR;
+    typedef struct { SIMPLE s; FIXSTR f; } NESTED;
+    typedef union switch (long sw) { case 1: long l; case 2: short s; case 3: [string] wchar_t *w; default: ; } ENCU;
+    typedef [switch_type(short)] union { [case(1)] long l; [case(2)] SIMPLE s; [default] ; } NONENC;
+    typedef struct { short d; [switch_is(d)] NONENC u; } HASU;
+    typedef struct { [size_is(cnt)] SIMPLE *items; long cnt; } ARRPTR;
+    typedef [string] wchar_t *PWSTR;
+
+    long Prim([in] handle_t h, [in] long a, [in] hyper b, [in] short c, [in] ENUM16T e, [out] long *o);
+    long Fix([in] handle_t h, [in] FIXSTR *f, [out] FIXSTR *g);
+    long Flat([in] handle_t h, [in] FLAT *f);
+    long Var([in] handle_t h, [in] VARARR *v, [in] CONFSTRUCT *c, [in] CVSTRUCT *cv);
+    long Ptr([in] handle_t h, [in] WITHPTR *w, [in, string] wchar_t *s, [in, unique] PWSTR u);
+    long Nest([in] handle_t h, [in] NESTED *n, [in] HASU *hu, [in] ENCU *eu);
+    long Arr([in] handle_t h, [in] long cnt, [in, size_is(cnt)] long *a, [in, size_is(cnt), length_is(cnt)] SIMPLE b[*], [in] ARRPTR *ap);
+    long Ctx([out] CTX *c);
+    long Use([in] CTX c, [in] long x);
+}

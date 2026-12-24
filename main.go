@@ -386,7 +386,7 @@ func main() {
 		SilenceErrors: true,
 	}
 
-	root.AddCommand(newGenerateCmd(), newDumpCmd(), newSymbolsCmd(), newFeaturesCmd(), newMSDNCmd())
+	root.AddCommand(newGenerateCmd(), newDumpCmd(), newSymbolsCmd(), newFeaturesCmd(), newMSDNCmd(), newNDRCheckCmd())
 
 	if err := root.Execute(); err != nil {
 		fmt.Fprintln(os.Stderr, err)
